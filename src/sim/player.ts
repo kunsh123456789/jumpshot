@@ -21,6 +21,8 @@ interface Buffered { ev: SwipeEvent; age: number; heavy: boolean; used: boolean 
  */
 export class PlayerController {
   private buf: Buffered[] = [];
+  /** Frames of the latest swipes (hook: spamming attacks rappels away). */
+  private spam: number[] = [];
   private pool: Buffered[] = [];
   lastMove: MoveDef | null = null;
   lastMoveFrame = -999;
@@ -43,7 +45,7 @@ export class PlayerController {
 
   /** Swipes ingested so far (the blade clash reads it: swing again during the lock to win). */
   swipes = 0;
-  reset(): void { this.buf.length = 0; this.lastMove = null; this.lastMoveFrame = -999; }
+  reset(): void { this.buf.length = 0; this.spam.length = 0; this.lastMove = null; this.lastMoveFrame = -999; }
 
   /** Ingest this tick's swipes. */
   ingest(w: World, inputs: SwipeEvent[]): void {
@@ -80,7 +82,30 @@ export class PlayerController {
         this.lastTap = w.frame;
       }
       this.lastCommitFrame = w.frame;
+      if (ev.kind === 'swipe' && w.weapon.passive?.grapple) this.spamCheck(w);
     }
+  }
+
+  /**
+   * Hook: spamming attacks means "get me out of here". This many swipes in a short window drop the
+   * queued attacks (and the one playing) and rappel away from the nearest enemy instead.
+   */
+  private spamCheck(w: World): void {
+    const p = w.player, g = w.grapple;
+    this.spam.push(w.frame);
+    while (this.spam.length && w.frame - this.spam[0] > GRAPPLE.spamFrames) this.spam.shift();
+    if (this.spam.length < GRAPPLE.spamCount) return;
+    if (!p.alive || w.cine.active || w.special.busy || p.inHitState || p.state === 'hurt' || p.state === 'cling') return;
+    this.spam.length = 0;
+    for (const b of this.buf) this.pool.push(b);
+    this.buf.length = 0;
+    let near: Fighter | null = null, nd = Infinity;
+    for (const e of w.enemies) { if (!e.alive || e.remove) continue; const dd = Math.abs(e.x - p.x); if (dd < nd) { nd = dd; near = e; } }
+    const away = near && nd < 600 ? (Math.sign(p.x - near.x) || -p.facing) : -p.facing;
+    if (p.move) w.wpn.endMove(p);
+    p.move = null;
+    g.swing(w, p, away, false);
+    w.events.emit('text', { text: 'RAPPEL!', x: p.x, y: p.y - 200, color: '#2436e6', size: 22 });
   }
 
   update(w: World): void {
@@ -273,7 +298,7 @@ export class PlayerController {
       if (d === 1 || d === 3) { g.swing(w, p, sx, false); return true; }
       if (d === 2) { g.swing(w, p, p.facing, true, GRAPPLE.hang); return true; }
       if ((d === 0 || d === 4) && !this.enemyToward(w, sx, 0)) { g.zipWall(w, p, sx); return true; }
-      if (d === 6 && MOVES.hk2_dive) { g.drop(p); this.startMove(w, MOVES.hk2_dive, null, d, false, ev.segId); return true; }
+      if (d === 5 || d === 6 || d === 7) { g.pound(w, p, d === 6 ? 0 : sx); return true; }
       // any other attack: let go and strike with the air move
       g.drop(p);
       return null;
@@ -281,6 +306,7 @@ export class PlayerController {
     if (isTap) return null;
     const free = this.canAct(p, ['light', 'air', 'heavy'], false);
     if (!free) return null;
+    if (!p.grounded && (d === 5 || d === 6 || d === 7)) { g.pound(w, p, d === 6 ? 0 : sx); return true; }
     if ((d === 1 || d === 3) && (!b.heavy || !p.grounded)) { g.swing(w, p, sx, false); return true; }
     if (d === 2 && !p.grounded && !this.enemyAbove(w)) { g.swing(w, p, p.facing, true, GRAPPLE.hang); return true; }
     if ((d === 0 || d === 4) && !this.enemyToward(w, sx, 0)) { g.zipWall(w, p, sx); return true; }

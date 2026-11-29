@@ -908,3 +908,13 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - distance 862 → 1157;
   - worst jolt 55.9k → 17.9k (units/s³).
 - **Tests:** all the existing grapple tests and the fuzz pass, and Classic is unchanged.
+
+## Grappling hook: rappel ground pound, and spam to rappel away
+- **Air ↓ (and ↙ ↘ in the air, or on a rope) is a rappel ground pound:**
+  - the hook bites the floor below (a little ahead on the diagonals);
+  - the rope reels the hero down faster every frame (900 rising to 2800), kicking anything it passes;
+  - the landing pounds the floor with a 230-radius shockwave (14 damage) and bounces the hero back up (vy −1150).
+  - This replaces the old Grapple Dive on the hook's new moveset.
+- **Spamming attacks with the hook rappels away:** 4 swipes within 0.6 s drop the queued attacks (and the one playing) and swing the hero away from the nearest enemy, with "RAPPEL!" on screen.
+  - The swipes are counted when they're pressed, not when the queue reaches them.
+  - Normal-speed strings don't trigger it (tested: 3 swipes over 1.5 s).

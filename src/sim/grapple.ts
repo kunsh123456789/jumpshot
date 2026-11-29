@@ -4,7 +4,7 @@ import { MOVES } from '../data/moves';
 import { WORLD } from '../data/tuning';
 import { GRAPPLE as G } from '../data/weapons/tuning';
 import { clamp } from '../core/math';
-import { playerHit } from './combat';
+import { playerHit, shockwave } from './combat';
 
 /**
  * Grappling hook mobility (hook, New moveset): web-swing from the roof, zip to a wall and
@@ -16,7 +16,7 @@ import { playerHit } from './combat';
  * velocity from the move), so reeling in, the floor and the walls all feed back into the
  * momentum the hero keeps when it lets go.
  */
-export type GrapplePhase = 'off' | 'swing' | 'zip' | 'cling';
+export type GrapplePhase = 'off' | 'swing' | 'zip' | 'cling' | 'pound';
 
 /** World y of the roof line the hook bites into. */
 export const ROOF_Y = WORLD.groundY - G.roofHeight;
@@ -79,6 +79,25 @@ export class Grapple {
     this.shot = 0; this.bite = 0;
     this.t = 0;
     this.phase = 'swing';
+    this.enter(w, p, 'swing');
+    w.events.emit('v2fx', { kind: 'gFire', x: this.ax, y: this.ay, a: 1 });
+  }
+
+  /**
+   * Rappel ground pound (air ↓): the hook bites the floor below (a little ahead for a diagonal), the rope
+   * reels the hero down faster and faster, the landing pounds the floor with a shockwave and the hero
+   * bounces back up.
+   */
+  pound(w: World, p: Fighter, dx = 0): void {
+    const wasOff = this.phase === 'off' || this.phase === 'cling';
+    this.syncFrom(p, wasOff);
+    this.dir = dx || p.facing || 1;
+    this.ax = clamp(this.hx + dx * 110, WALL_L + 20, WALL_R - 20);
+    this.ay = WORLD.groundY;
+    this.vx *= 0.4; this.vy = Math.min(this.vy, 120);
+    this.shot = 0; this.bite = 0;
+    this.t = 0;
+    this.phase = 'pound';
     this.enter(w, p, 'swing');
     w.events.emit('v2fx', { kind: 'gFire', x: this.ax, y: this.ay, a: 1 });
   }
@@ -189,6 +208,7 @@ export class Grapple {
     if (this.phase === 'swing') this.tickSwing(w, p);
     else if (this.phase === 'zip') this.tickZip(w, p);
     else if (this.phase === 'cling') this.tickCling(w, p);
+    else if (this.phase === 'pound') this.tickPound(w, p);
     if (this.phase === 'off') return;
     const s = p.scale;
     p.x = this.hx; p.y = this.hy + G.hipH * s;
@@ -199,10 +219,10 @@ export class Grapple {
       if (Math.abs(this.vx) > 40) p.facing = this.vx > 0 ? 1 : -1;
       // Body points at the anchor (the zip leans into the flight).
       const a = Math.atan2(this.ax - this.hx, this.hy - this.ay);
-      this.spin = this.phase === 'zip' ? clamp(a, -1.2, 1.2) * 0.55 : a;
+      this.spin = this.phase === 'zip' ? clamp(a, -1.2, 1.2) * 0.55 : this.phase === 'pound' ? 0 : a;
     }
     for (const m of this.marks) m.t--;
-    p.grapPose = this.phase === 'cling' ? 3 : this.phase === 'zip' ? 2 : Math.hypot(this.vx, this.vy) > 480 ? 1 : 0;
+    p.grapPose = this.phase === 'cling' ? 3 : this.phase === 'zip' || this.phase === 'pound' ? 2 : Math.hypot(this.vx, this.vy) > 480 ? 1 : 0;
     p.grapSpin = this.spin;
     if (this.phase !== 'cling') this.kicks(w, p);
   }
@@ -292,6 +312,32 @@ export class Grapple {
     if (d <= step) { this.hx = tx; this.hy = ty; this.cling(w, p); return; }
     this.hx += this.vx / 60; this.hy += this.vy / 60;
     if (this.t > 70) this.drop(p); // safety: never zip forever
+  }
+
+  private tickPound(w: World, p: Fighter): void {
+    const s = p.scale, floorHip = WORLD.groundY - G.hipH * s;
+    if (this.shot < 1) { // the hook is still flying down: a short hang in the air
+      this.vy = Math.min(this.vy + 600 / 60, 200); this.hx += this.vx / 60; this.hy = Math.min(floorHip, this.hy + this.vy / 60);
+      return;
+    }
+    // reel down along the rope, faster every frame
+    const tx = this.ax, ty = floorHip, dx = tx - this.hx, dy = ty - this.hy, d = Math.hypot(dx, dy) || 1;
+    const sp = Math.min(G.poundMax, Math.max(G.poundSpeed, Math.hypot(this.vx, this.vy)) + G.poundAccel);
+    this.vx = (dx / d) * sp; this.vy = (dy / d) * sp;
+    if (d <= sp / 60 || this.hy >= floorHip - 1) {
+      // POUND: shockwave round the impact, then bounce back up
+      this.hx = tx; this.hy = floorHip;
+      shockwave(w, this.hx, WORLD.groundY, G.poundR * s, G.poundDmg, null, '#ffd23f');
+      w.events.emit('groundImpact', { x: this.hx, y: WORLD.groundY, power: 1.5, fighter: p, bounce: true });
+      w.events.emit('v2fx', { kind: 'gRelease', x: this.hx, y: WORLD.groundY - 20, a: 1 });
+      this.vx = this.dir * G.poundBounceVx; this.vy = G.poundBounceVy;
+      this.release(w, p, 0, false);
+      p.facing = this.dir;
+      p.y = WORLD.groundY - 2; p.grounded = false; // off the floor, so the bounce actually flies
+      return;
+    }
+    this.hx += this.vx / 60; this.hy += this.vy / 60;
+    if (this.t > 80) this.drop(p); // safety
   }
 
   private cling(w: World, p: Fighter): void {

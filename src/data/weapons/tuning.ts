@@ -89,4 +89,8 @@ export const GRAPPLE = {
   kickSpeed: 430, kickR: 54,
   /** Side swipes zip to the wall when no enemy is on that side within this range. */
   sideClear: 560,
+  /** Rappel ground pound (air ↓): reel-down start and top speed (+ per frame), the shockwave, the bounce. */
+  poundSpeed: 900, poundAccel: 140, poundMax: 2800, poundR: 230, poundDmg: 14, poundBounceVy: -1150, poundBounceVx: 240,
+  /** Spamming attacks with the hook = rappel away: this many swipes within this many frames. */
+  spamCount: 4, spamFrames: 36,
 } as const;
