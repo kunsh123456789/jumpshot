@@ -918,3 +918,14 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Spamming attacks with the hook rappels away:** 4 swipes within 0.6 s drop the queued attacks (and the one playing) and swing the hero away from the nearest enemy, with "RAPPEL!" on screen.
   - The swipes are counted when they're pressed, not when the queue reaches them.
   - Normal-speed strings don't trigger it (tested: 3 swipes over 1.5 s).
+
+## Roadmap: click a wave to play it
+- **Clicking (or tapping) a wave node on the Roadmap starts a run at that wave.** Hovering or focusing a node still shows its details, and the panel reads "TAP TO PLAY ▶".
+  - Rhythm Mode goes through the song picker first, exactly like FIGHT!.
+  - The tutorial is skipped, the same as the `?wave=N` dev start.
+- **A run started past wave 1 is practice:** no high score, best combo or best wave is recorded.
+  - Otherwise jumping to wave 40 would mark the whole roadmap "cleared" and make the records meaningless.
+  - Picking wave 1 is a normal run.
+- **Retry (game over or pause) restarts at the same picked wave.** Returning to the title, or pressing FIGHT!, goes back to wave 1.
+- A tap plays at once rather than "tap to select, tap again to play", because the request was "go to whatever level you click". On a phone the details are still visible before you tap, since the panel opens on your best wave.
+

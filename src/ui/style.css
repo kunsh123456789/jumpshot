@@ -408,6 +408,7 @@ body.perf .sp.ready .bar::after { opacity: .8; }
 .rm-dh { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s1); }
 .rm-dh b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: var(--fs-l); color: var(--gold); }
 .rm-tag { padding: 0 var(--s2); font-weight: 700; font-size: var(--fs-xs); letter-spacing: .1em; border: calc(var(--u) * 2px) solid var(--steel2); color: var(--steel1); }
+.rm-play { margin-left: auto; font-weight: 700; font-size: var(--fs-xs); letter-spacing: .1em; color: var(--gold); }
 .rm-tag.boss { border-color: var(--red); color: var(--red); }
 .rm-tag.elite { border-color: var(--gold); color: var(--gold); }
 .rm-meta { margin-top: var(--s1); color: var(--steel2); font-size: var(--fs-xs); letter-spacing: .04em; }

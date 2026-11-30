@@ -164,6 +164,7 @@ export class Game {
   private setState(s: GState): void { this.state = s; this.stateTime = 0; }
 
   toTitle(): void {
+    this.startWave = 1;
     this.menus.closeAll();
     this.training.active = false;
     this.world.reset();
@@ -176,7 +177,7 @@ export class Game {
     this.menus.showTitle(save.highScore, () => this.openSettings(true),
       { rhythm: settings.rhythmMode, onToggle: (r) => { settings.rhythmMode = r; saveSettings(); } },
       { name: weaponById(save.weapon).name, open: () => this.openHome() }, () => this.startFromTitle(),
-      { tutorial: () => { audio.unlock(); this.startTutorial(); }, training: () => { audio.unlock(); this.startTraining(); }, roadmap: () => this.menus.showRoadmap(save.bestWave, () => {}), reset: () => wipeAllAndReload() });
+      { tutorial: () => { audio.unlock(); this.startTutorial(); }, training: () => { audio.unlock(); this.startTraining(); }, roadmap: () => this.menus.showRoadmap(save.bestWave, () => {}, (w) => this.startAtWave(w)), reset: () => wipeAllAndReload() });
     this.cam.targetX = this.world.player.x;
     this.cam.snap();
     audio.stopMusic();
@@ -227,7 +228,20 @@ export class Game {
     writeSave();
   }
 
+  /** Roadmap pick: start a run at any wave. Waves past 1 are practice (no high score / best wave / combo record). Retry restarts at the same wave. */
+  private startAtWave(wave: number): void {
+    audio.unlock();
+    this.pad.demo = false;
+    this.menus.close('title');
+    this.menus.close('settings');
+    this.startWave = Math.max(1, Math.min(40, wave));
+    this.beginRun(null);
+  }
+  /** The wave a run starts at (1 unless picked on the Roadmap). */
+  private startWave = 1;
+
   private startFromTitle(): void {
+    this.startWave = 1;
     audio.unlock();
     this.pad.demo = false;
     this.menus.close('title');
@@ -431,7 +445,7 @@ export class Game {
     this.menus.closeAll();
     this.world.reset();
     this.world.setTraits(save.hero.traits);
-    this.nextWave = 1;
+    this.nextWave = this.startWave;
     this.pad.demo = false;
     this.pad.hint = -1;
     this.pad.hintLabel = '';
@@ -440,7 +454,7 @@ export class Game {
     this.effectsReset();
     this.equip(save.weapon, false);
     this.world.tapJump = settings.tapAction === 'jump';
-    this.cheated = settings.cheatGod || settings.cheatNuke || this.world.weapon.id === 'raygun';
+    this.cheated = settings.cheatGod || settings.cheatNuke || this.world.weapon.id === 'raygun' || this.startWave > 1;
     if (settings.rhythmMode) this.startRhythm();
     else { this.endRhythm(); audio.startMusic(); }
     this.pops.reset();
@@ -497,7 +511,7 @@ export class Game {
     const p = this.world.player;
     p.hp = Math.min(p.maxHp, p.hp + p.maxHp * WAVES_T.healFraction);
     if (p.state === 'idle' || p.state === 'walk') { p.cue = 'victory'; p.cueSerial++; }
-    save.bestWave = Math.max(save.bestWave, this.nextWave);
+    if (this.startWave <= 1) save.bestWave = Math.max(save.bestWave, this.nextWave);
     this.menus.banner('WAVE CLEAR', `+${(SCORE.waveClear * this.nextWave).toLocaleString()}  ·  +${Math.round(WAVES_T.healFraction * 100)}% HP`, 1500);
     audio.ui('clear');
     // Breather: the arena is already empty; reset the floor cracks, then the

@@ -575,7 +575,7 @@ export class Menus {
    * The level roadmap: waves 1-40 as four stages of ten (each ends in a boss), built from the real
    * wave / enemy / page / arena tables. Tap, focus or arrow onto a wave for its details.
    */
-  showRoadmap(bestWave: number, onClose: () => void): void {
+  showRoadmap(bestWave: number, onClose: () => void, onPlay?: (wave: number) => void): void {
     const el = this.layer('roadmap', 'layer dim');
     const p = document.createElement('div');
     p.className = 'panel rm';
@@ -589,7 +589,7 @@ export class Menus {
     const bossNames = [10, 20, 30, 40].map((w) => roadNode(w, ARENA_ORDER).boss!);
     const show = (n: RoadNode) => {
       const state = n.wave < bestWave ? 'CLEARED' : n.wave === bestWave ? 'YOUR BEST' : 'AHEAD';
-      detail.innerHTML = `<div class="rm-dh"><b>WAVE ${n.wave}</b><span class="rm-tag ${n.kind}">${n.kind === 'boss' ? 'BOSS' : n.kind === 'elite' ? 'ELITE' : 'WAVE'}</span><span class="rm-tag st">${state}</span></div>
+      detail.innerHTML = `<div class="rm-dh"><b>WAVE ${n.wave}</b><span class="rm-tag ${n.kind}">${n.kind === 'boss' ? 'BOSS' : n.kind === 'elite' ? 'ELITE' : 'WAVE'}</span><span class="rm-tag st">${state}</span>${onPlay ? '<span class="rm-play">TAP TO PLAY ▶</span>' : ''}</div>
         <div>${n.boss ? `<b>${n.boss.name}</b>${n.boss.sub !== 'BOSS' ? ' · ' + n.boss.sub : ''}: ${n.boss.note}` : n.enemies}</div>
         <div class="rm-meta">${n.newEnemy ? `NEW: ${n.newEnemy} · ` : ''}${n.arena} arena · ${n.page} page · enemies ${n.hp}% HP, ${n.dmg}% damage</div>`;
     };
@@ -609,7 +609,11 @@ export class Menus {
         btn.className = `rm-node ${n.kind}${done ? ' done' : ''}${n.wave === bestWave ? ' best' : ''}`;
         btn.innerHTML = `<span>${n.kind === 'boss' ? '☠' : n.kind === 'elite' ? '★' : n.wave}</span>${n.kind === 'wave' ? '' : `<small>${n.wave}</small>`}`;
         btn.setAttribute('aria-label', `Wave ${n.wave}${n.kind === 'boss' ? ', boss' : n.kind === 'elite' ? ', elite' : ''}${done ? ', cleared' : ''}`);
-        btn.addEventListener('click', (e) => { e.stopPropagation(); audio.unlock(); audio.ui('move'); show(n); });
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation(); audio.unlock();
+          if (!onPlay) { audio.ui('move'); show(n); return; }
+          audio.ui('select'); this.close('roadmap'); onPlay(n.wave);
+        });
         btn.addEventListener('focus', () => show(n));
         btn.addEventListener('mouseenter', () => show(n));
         row.appendChild(btn);
@@ -619,7 +623,7 @@ export class Menus {
     }
     const foot = document.createElement('div');
     foot.className = 'hint rm-after';
-    foot.textContent = afterRoad();
+    foot.textContent = (onPlay ? 'Tap any wave to play from it (practice: no high score or best wave). ' : '') + afterRoad();
     body.appendChild(foot);
     p.appendChild(body);
     const bar = document.createElement('div');
