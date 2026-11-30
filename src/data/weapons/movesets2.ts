@@ -79,7 +79,7 @@ const hook2: WeaponV2 = {
   air: { side: { light: 'hk_apull', heavy: 'hk_azip' }, upDiag: { light: 'hk3_aweb', heavy: 'hk3_aweb' }, up: { light: 'hk_aair', heavy: 'hk_aair' }, downDiag: { light: 'hk2_dive', heavy: 'hk2_dive' }, down: { light: 'hk2_dive', heavy: 'hk2_dive' } },
   dodge: { distance: 0, frames: PLAYER.dodgeFrames + 4, rope: false, kind: 'zipUp' },
   passive: { grapple: true },
-  tips: ['↗ ↖ SWING from the roof (keep holding to keep swinging, flick again to chain) · you kick whoever you swing through', '← → with nobody that side: ZIP to the wall and stick · tap or swipe away to WALL JUMP, at an enemy: WALL DIVE', '→ at an enemy: yank + punch · heavy: zip kick · ground ↗ heavy: TETHER two enemies', '↘ TRIP LINE · ↓ slam yank · air ↓ GRAPPLE DIVE · dodge = zip up and hang'],
+  tips: ['↗ ↖ SWING from the roof (keep holding to keep swinging, flick again to chain) · you kick whoever you swing through', '← → with nobody that side: ZIP to the wall and stick · tap or swipe away to WALL JUMP, at an enemy: WALL DIVE', '→ at an enemy: yank + punch · heavy: zip kick · ground ↗ heavy: TETHER two enemies', '↘ TRIP LINE · ↓ slam yank · air ↓ RAPPEL POUND (bounce back up) · spam attacks = rappel away · dodge = zip up and hang'],
   anims: [],
 };
 
