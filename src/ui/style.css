@@ -372,6 +372,8 @@ body.calm *, body.calm *::before, body.calm *::after { animation-iteration-count
   .hud .combo { top: calc(max(calc(var(--u) * 12px), env(safe-area-inset-top)) + calc(var(--u) * 196px)); }
   .hud .boss { top: calc(max(calc(var(--u) * 12px), env(safe-area-inset-top)) + calc(var(--u) * 142px)); width: 80vw; }
   .hud .card { top: calc(max(calc(var(--u) * 12px), env(safe-area-inset-top)) + calc(var(--u) * 200px)); }
+  /* Portrait: SKIP TUTORIAL sits under the Special bar instead of on top of its right end. */
+  .skip { top: calc(max(calc(var(--u) * 12px), env(safe-area-inset-top)) + calc(var(--u) * 166px)); }
   .lo { flex-direction: column !important; align-items: center !important; overflow-y: auto; justify-content: flex-start !important; }
   .lo-detail, .lo-right { flex: none; width: 100%; margin-top: 0; }
   .lo-detail { margin-top: calc(var(--u) * 56px); }

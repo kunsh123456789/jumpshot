@@ -65,7 +65,7 @@ export class Tutorial {
     this.menus.tutorialText('NICE!', '', this.textTop(), () => this.finish());
   }
 
-  private textTop(): number { return layout.portrait ? layout.world.y + layout.world.h * 0.05 : layout.world.y + layout.world.h * 0.16; }
+  private textTop(): number { return layout.portrait ? layout.world.y + layout.world.h * 0.15 : layout.world.y + layout.world.h * 0.16; }
 
   private show(w: World): void {
     const s = STEPS[this.step];
