@@ -331,6 +331,18 @@ export class Game {
     cam.punchScale = INKLOOK.punchScale;
     cam.targetZoom = INKLOOK.zoom;
     cam.targetY = WORLD.groundY;
+    // Gentle lift (refinement pass 2): when the hero, an enemy being juggled or the grapple's roof anchor climbs
+    // into the HUD band, raise the shot just enough to keep it in view; never so far that the floor leaves the screen.
+    if (this.state !== 'title') {
+      const w = this.world, z = INKLOOK.zoom;
+      let top = p.y - 150 * p.scale;
+      for (const e of w.enemies) if (e.alive && !e.grounded && e.juggleHits > 0 && Math.abs(e.x - px) < 700) top = Math.min(top, e.y - 150 * e.scale);
+      if (w.grapple.active && w.grapple.phase !== 'cling') top = Math.min(top, w.grapple.ay - 30);
+      const room = (cam.groundScreen - layout.viewY0 - (layout.portrait ? 50 : 110)) / z;
+      const maxLift = Math.max(0, (layout.viewY0 + layout.viewH - cam.groundScreen - 60) / z);
+      const lift = Math.min(maxLift, Math.max(0, WORLD.groundY - room - top));
+      cam.targetY = WORLD.groundY - lift;
+    }
     const half = layout.viewW / 2 / INKLOOK.zoom;
     const dz = half * INKLOOK.deadzoneFrac;
     if (px > cam.targetX + dz) cam.targetX = px - dz;
