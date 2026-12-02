@@ -1,5 +1,5 @@
 import { layout } from './core/layout';
-import { addCoins, waveCoins } from './data/upgrades';
+import { UPGRADES_LIVE, addCoins, waveCoins } from './data/upgrades';
 import { Camera } from './core/camera';
 import { TimeControl } from './core/time';
 import { noteRank, save, saveSettings, settings, wipeAllAndReload, writeSave } from './core/settings';
@@ -242,7 +242,7 @@ export class Game {
   private startWave = 1;
   /** Coins earned this run (weapon upgrades); none with God Mode, Nuke or the Ray Gun. */
   private runCoins = 0;
-  private get coinsOff(): boolean { return settings.cheatGod || settings.cheatNuke || this.world.weapon.id === 'raygun'; }
+  private get coinsOff(): boolean { return !UPGRADES_LIVE || settings.cheatGod || settings.cheatNuke || this.world.weapon.id === 'raygun'; }
 
   private startFromTitle(): void {
     this.startWave = 1;
@@ -552,7 +552,7 @@ export class Game {
     this.menus.showResults({
       score, high: save.highScore, newHigh, wave: Math.max(1, this.world.wave), bestHits: c.bestHits, bestDamage: c.bestDamage,
       bestRank: c.bestRank, kos: c.totalKOs, parries: c.parries, finishers: c.finishers, maxRank: c.maxRankRun,
-      coins: { run: this.runCoins, total: save.coins },
+      coins: UPGRADES_LIVE ? { run: this.runCoins, total: save.coins } : undefined,
       rhythm: settings.rhythmMode && this.rhythm.stats.judged > 0
         ? { label: this.rhythm.label(), counts: this.rhythm.stats.counts, bestStreak: this.rhythm.stats.bestStreak, accuracy: this.rhythm.accuracy() } : null,
     }, () => this.startRun(), () => this.toTitle());

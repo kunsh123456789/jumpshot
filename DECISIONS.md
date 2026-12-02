@@ -953,3 +953,7 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - The WAVE CLEAR banner shows +N COINS, and the results screen has a "Coins earned" row.
 - Shown as a preview first (preview-first rule). Upgraded weapons get no in-game look change yet; that's offered as an option.
 
+
+## Weapon upgrades are switched off until approved
+- The upgrade system waits for the player's OK on its preview, so `UPGRADES_LIVE` (data/upgrades.ts) keeps all of it off in the game: no panel, badges, coin lines, payouts or effects. Tests turn it on with `?upgrades`.
+- That lets the refinement update ship without the unapproved feature. Approving it means removing the flag.

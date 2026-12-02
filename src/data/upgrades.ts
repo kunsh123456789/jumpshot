@@ -9,6 +9,12 @@ import type { WeaponId } from './weapons/types';
  * Pixel main style), and every multiplier is exactly 1 at level 0, so the Classic fingerprint and a
  * fresh save play frame for frame as before.
  */
+/**
+ * Waiting for the player's OK (preview-first rule): while false, the whole system is off, with no
+ * panel, badges, coin lines, payouts or effects. Tests can turn it on with ?upgrades.
+ */
+export const UPGRADES_LIVE: boolean = typeof location !== 'undefined' && new URLSearchParams(location.search).has('upgrades');
+
 export type TrackId = 'power' | 'focus' | 'guard';
 export interface TrackDef { id: TrackId; name: string; per: number; what: (lv: number) => string }
 export const UPGRADE_MAX = 5;
@@ -58,7 +64,7 @@ export function refundWeapon(id: WeaponId): number {
   return back;
 }
 export function addCoins(n: number): void {
-  if (n <= 0) return;
+  if (n <= 0 || !UPGRADES_LIVE) return;
   save.coins += n;
   writeSave();
 }
@@ -83,7 +89,7 @@ export function sanitizeUpgrades(): void {
 export interface UpgMods { power: number; focus: number; guard: number }
 const ONE: UpgMods = { power: 1, focus: 1, guard: 1 };
 export function upgMods(weaponId: string): UpgMods {
-  if (!DRAW.ink) return ONE;
+  if (!DRAW.ink || !UPGRADES_LIVE) return ONE;
   const l = save.upgrades?.[weaponId];
   if (!l) return ONE;
   return { power: 1 + l.power * TRACKS[0].per, focus: 1 + l.focus * TRACKS[1].per, guard: 1 - l.guard * TRACKS[2].per };

@@ -1,5 +1,5 @@
 import { settings, saveSettings, save, updateHero, resetHero, resetSettingsToDefaults } from '../core/settings';
-import { TRACKS, UPGRADE_MAX, WEAPON_MAX_LEVEL, buyUpgrade, levels, nextCost, refundWeapon, weaponLevel } from '../data/upgrades';
+import { UPGRADES_LIVE, TRACKS, UPGRADE_MAX, WEAPON_MAX_LEVEL, buyUpgrade, levels, nextCost, refundWeapon, weaponLevel } from '../data/upgrades';
 import { audio } from '../core/audio';
 import { WEAPONS, activeDef, availableWeapons, type WeaponDef, type WeaponId } from '../data/weapons';
 import { MOVES } from '../data/moves';
@@ -343,7 +343,7 @@ export class Menus {
     preview.onPose = (n) => { cap.textContent = n + ' · tap to change pose'; };
     cv.addEventListener('click', (e) => { e.stopPropagation(); audio.ui('move'); preview.nextPose(); });
     const stats = document.createElement('div'); stats.className = 'hm-stats';
-    stats.innerHTML = `<span>BEST <b>${save.highScore.toLocaleString()}</b></span><span>WAVE <b>${save.bestWave}</b></span><span>COMBO <b>${save.bestCombo}</b></span><span>COINS <b>${save.coins}</b></span>`;
+    stats.innerHTML = `<span>BEST <b>${save.highScore.toLocaleString()}</b></span><span>WAVE <b>${save.bestWave}</b></span><span>COMBO <b>${save.bestCombo}</b></span>${UPGRADES_LIVE ? `<span>COINS <b>${save.coins}</b></span>` : ''}`;
     left.append(cv, cap);
     this.btn(left, 'CHANGE POSE', () => preview.nextPose(), 'btn small hm-pose', 'retry').id = 'home-pose';
     left.append(stats);
@@ -355,7 +355,7 @@ export class Menus {
     const wp = document.createElement('div'); wp.className = 'hm-weapon';
     const renderWeapon = () => {
       const w = activeDef(WEAPONS[save.weapon as WeaponId] ?? WEAPONS.fists);
-      wp.innerHTML = `<div class="hm-wname">${icon(w.id)} <b>${w.name.toUpperCase()}</b>${w.id !== 'raygun' ? `<em class="lo-lv">LV ${weaponLevel(w.id)}/${WEAPON_MAX_LEVEL}</em>` : ''}</div><div class="hint">${w.desc}</div>`;
+      wp.innerHTML = `<div class="hm-wname">${icon(w.id)} <b>${w.name.toUpperCase()}</b>${w.id !== 'raygun' && UPGRADES_LIVE ? `<em class="lo-lv">LV ${weaponLevel(w.id)}/${WEAPON_MAX_LEVEL}</em>` : ''}</div><div class="hint">${w.desc}</div>`;
       this.btn(wp, 'CHANGE WEAPON', () => { preview.stop(); this.close('home'); o.onWeapon(); }, 'btn small', 'check').id = 'home-weapon';
       preview.setWeapon(w.id);
     };
@@ -479,11 +479,11 @@ export class Menus {
     upg.className = 'lo-upg';
     det.append(cv, cap, desc, upg, sheet);
     const preview = new MovePreview(cv, (l) => { cap.textContent = l; });
-    const lvTag = (id: WeaponId): string => { const lv = weaponLevel(id); return lv > 0 ? `<em class="lo-lv">LV ${lv}</em>` : ''; };
+    const lvTag = (id: WeaponId): string => { if (!UPGRADES_LIVE) return ''; const lv = weaponLevel(id); return lv > 0 ? `<em class="lo-lv">LV ${lv}</em>` : ''; };
     /** The selected weapon's upgrade tracks: pips, what the level does, and a buy button. */
     const renderUpg = (id: WeaponId) => {
       upg.textContent = '';
-      if (id === 'raygun') return;
+      if (id === 'raygun' || !UPGRADES_LIVE) return;
       const l = levels(id);
       const head = document.createElement('div'); head.className = 'lo-upg-h';
       head.innerHTML = `<b>UPGRADES</b><span>LV ${weaponLevel(id)}/${WEAPON_MAX_LEVEL}</span><span class="lo-coins" id="lo-coins">${save.coins} COINS</span>`;
