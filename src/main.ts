@@ -17,9 +17,11 @@ import { WEAPONS } from './data/weapons';
 import { MOVES } from './data/moves';
 import { SIM_DT } from './data/tuning';
 import { loadSave, loadSettings } from './core/settings';
+import { sanitizeUpgrades } from './data/upgrades';
 
 loadSettings();
 loadSave();
+sanitizeUpgrades();
 
 applyPerfClass();
 const canvas = document.getElementById('game') as HTMLCanvasElement;

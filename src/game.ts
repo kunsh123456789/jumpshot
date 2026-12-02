@@ -1,4 +1,5 @@
 import { layout } from './core/layout';
+import { addCoins, waveCoins } from './data/upgrades';
 import { Camera } from './core/camera';
 import { TimeControl } from './core/time';
 import { noteRank, save, saveSettings, settings, wipeAllAndReload, writeSave } from './core/settings';
@@ -239,6 +240,9 @@ export class Game {
   }
   /** The wave a run starts at (1 unless picked on the Roadmap). */
   private startWave = 1;
+  /** Coins earned this run (weapon upgrades); none with God Mode, Nuke or the Ray Gun. */
+  private runCoins = 0;
+  private get coinsOff(): boolean { return settings.cheatGod || settings.cheatNuke || this.world.weapon.id === 'raygun'; }
 
   private startFromTitle(): void {
     this.startWave = 1;
@@ -446,6 +450,7 @@ export class Game {
     this.world.reset();
     this.world.setTraits(save.hero.traits);
     this.nextWave = this.startWave;
+    this.runCoins = 0;
     this.pad.demo = false;
     this.pad.hint = -1;
     this.pad.hintLabel = '';
@@ -512,7 +517,9 @@ export class Game {
     p.hp = Math.min(p.maxHp, p.hp + p.maxHp * WAVES_T.healFraction);
     if (p.state === 'idle' || p.state === 'walk') { p.cue = 'victory'; p.cueSerial++; }
     if (this.startWave <= 1) save.bestWave = Math.max(save.bestWave, this.nextWave);
-    this.menus.banner('WAVE CLEAR', `+${(SCORE.waveClear * this.nextWave).toLocaleString()}  ·  +${Math.round(WAVES_T.healFraction * 100)}% HP`, 1500);
+    const coins = this.coinsOff ? 0 : waveCoins(this.nextWave, this.nextWave - this.startWave + 1);
+    if (coins > 0) { this.runCoins += coins; addCoins(coins); }
+    this.menus.banner('WAVE CLEAR', `+${(SCORE.waveClear * this.nextWave).toLocaleString()}  ·  +${Math.round(WAVES_T.healFraction * 100)}% HP${coins > 0 ? `  ·  +${coins} COINS` : ''}`, 1500);
     audio.ui('clear');
     // Breather: the arena is already empty; reset the floor cracks, then the
     // next wave's title comes up and it auto-continues. Nothing blocks on a choice.
@@ -545,6 +552,7 @@ export class Game {
     this.menus.showResults({
       score, high: save.highScore, newHigh, wave: Math.max(1, this.world.wave), bestHits: c.bestHits, bestDamage: c.bestDamage,
       bestRank: c.bestRank, kos: c.totalKOs, parries: c.parries, finishers: c.finishers, maxRank: c.maxRankRun,
+      coins: { run: this.runCoins, total: save.coins },
       rhythm: settings.rhythmMode && this.rhythm.stats.judged > 0
         ? { label: this.rhythm.label(), counts: this.rhythm.stats.counts, bestStreak: this.rhythm.stats.bestStreak, accuracy: this.rhythm.accuracy() } : null,
     }, () => this.startRun(), () => this.toTitle());

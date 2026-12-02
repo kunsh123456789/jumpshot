@@ -929,3 +929,27 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Retry (game over or pause) restarts at the same picked wave.** Returning to the title, or pressing FIGHT!, goes back to wave 1.
 - A tap plays at once rather than "tap to select, tap again to play", because the request was "go to whatever level you click". On a phone the details are still visible before you tap, since the panel opens on your best wave.
 
+## Weapon upgrades
+- **Clearing a wave earns COINS:** 10, plus 2 for each wave cleared so far this run, plus 40 for a boss.
+  - The amount follows the waves cleared *this run*, not the wave number. Warping to wave 38 from the Roadmap and clearing it pays 12, so warp runs can't farm the economy. A full run that reaches wave 15 earns about 430.
+  - No coins with God Mode, Nuke or the Ray Gun. Tutorial and training never pay (they never clear a real wave).
+  - Coins are saved the moment a wave is cleared, so closing the tab mid-run keeps them.
+- **Three tracks per weapon, 5 levels each:**
+  - POWER: +6% damage per level.
+  - FOCUS: the Special bar fills +10% faster per level.
+  - GUARD: −5% damage taken per level.
+  - Levels cost 30 / 60 / 100 / 150 / 210, so one track costs 550 and a whole weapon 1650.
+  - Each weapon keeps its own levels.
+  - REFUND returns every coin spent on that weapon.
+- **What POWER scales:** move hits (where the Glass Cannon trait applies) and Special cinematic hits (folded into the cinematic's damage factor, so the finishers' kill predictions stay right). Shockwaves, bowling, bleed and wall breaks aren't scaled, the same as the traits.
+- **The mods are read live from the equipped weapon on every hit**, so a mid-run swap from the breather strip uses the new weapon's levels at once.
+- **Pixel look only:** upgrades apply only in the Pixel look (and Crisp, which shares the ink renderer), following the standing rule that new features go to the Pixel main style. The panel says so.
+  - Every multiplier is exactly 1 at level 0 or outside the ink look, so the Classic fingerprint is unchanged.
+  - No max-HP track: it would need re-applying on every weapon swap.
+- **UI:**
+  - The Loadout panel (Character → CHANGE WEAPON) has an UPGRADES block for the selected weapon, with pips, the current effect, UP · cost buttons and the coin total.
+  - Tiles show LV n.
+  - The Character screen shows the weapon's LV and your COINS.
+  - The WAVE CLEAR banner shows +N COINS, and the results screen has a "Coins earned" row.
+- Shown as a preview first (preview-first rule). Upgraded weapons get no in-game look change yet; that's offered as an option.
+

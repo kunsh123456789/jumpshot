@@ -146,8 +146,11 @@ export interface SaveData {
   trainTarget?: '' | 'dummy' | 'bag';
   /** Best style rank ever reached (index into STYLE.ranks): the Rank pin cosmetic shows it. */
   bestRank?: number;
+  /** Weapon upgrades (data/upgrades.ts): coins to spend, and each weapon's bought levels. */
+  coins: number;
+  upgrades: Record<string, { power: number; focus: number; guard: number }>;
 }
-export const save: SaveData = { highScore: 0, tutorialDone: false, bestCombo: 0, bestWave: 0, padHintSeen: false, weapon: 'fists', weaponTips: [], cheatsUnlocked: [], hero: heroDefault() };
+export const save: SaveData = { highScore: 0, tutorialDone: false, bestCombo: 0, bestWave: 0, padHintSeen: false, weapon: 'fists', weaponTips: [], cheatsUnlocked: [], hero: heroDefault(), coins: 0, upgrades: {} };
 export function loadSave(): void {
   try {
     const raw = localStorage.getItem(SAVE_KEY);

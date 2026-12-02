@@ -170,6 +170,8 @@ The interface is a bold arcade-fighter design: navy plates, a cyan / magenta / g
 
 **Finishers from your sketches.** Hammer: **HAMMER CRUSH**. Ice: **ICE SPEAR**: the last enemy is dazed, you lunge, a spear drives clean through it with an impact-frame flash, then it shatters.
 
+**Weapon upgrades.** Clearing waves earns COINS (10 + 2 per wave cleared this run, +40 for a boss). In the Loadout (Character → CHANGE WEAPON), spend them on each weapon's POWER (+6% damage per level), FOCUS (+10% Special charge per level) and GUARD (−5% damage taken per level), up to 5 levels each. REFUND gives a weapon's coins back. Upgrades apply in the Pixel look. The code is in `src/data/upgrades.ts`.
+
 **Roadmap.** The title screen's **ROADMAP** button shows waves 1-40 as four stages of ten, each ending in a boss. Tap (or focus) a wave for its enemies, what is new, the arena and page, the HP and damage scaling, and boss notes; cleared waves are green and your best wave is outlined. **Click any wave to play from it**: Rhythm Mode picks a song first, Retry restarts at that wave, and a run started past wave 1 is practice, so it doesn't change your high score or best wave. It is built from the real wave tables, and the same data is written out in `ROADMAP.md`.
 
 **Reset settings.** Settings → Other → **RESET SETTINGS TO DEFAULT** (tap twice) puts every setting back to its default and keeps your progress, weapon, character and the Rhythm latency offset (that is a measurement of your device).

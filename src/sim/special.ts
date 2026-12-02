@@ -1,4 +1,5 @@
 import type { World } from './world';
+import { upgMods } from '../data/upgrades';
 import type { Fighter } from './fighter';
 import type { SwipeEvent } from '../ui/pad';
 import { SPECIAL } from '../data/special';
@@ -62,7 +63,7 @@ export class SpecialSystem {
   /** Add charge (ignored while a Special runs). Announces READY once per full charge. */
   add(w: World, amount: number): void {
     if (this.busy || amount <= 0) return;
-    this.charge = Math.min(this.max, this.charge + amount * w.traits.special);
+    this.charge = Math.min(this.max, this.charge + amount * w.traits.special * upgMods(w.weapon.id).focus);
     if (this.charge >= SPECIAL.full && !this.announced) {
       this.announced = true;
       this.everReady = true;
