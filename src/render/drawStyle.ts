@@ -29,6 +29,8 @@ export function syncDrawStyle(): void {
   DRAW.stepped = settings.animStyle !== 'smooth';
   DRAW.stepTicks = Math.max(3, Math.min(8, Math.round(60 / Math.max(8, Math.min(20, settings.stepRate)))));
   DRAW.ink = settings.look !== 'smooth';
+  // The page root knows the look too, so Pixel-only UI refinements can be scoped in CSS (.ink).
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('ink', DRAW.ink);
   useHandDrawn(DRAW.stepped);
   useVariant(settings.fistAnims !== 'legacy');
   smearVariant.on = settings.fistAnims !== 'legacy';

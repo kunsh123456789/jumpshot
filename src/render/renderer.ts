@@ -257,7 +257,10 @@ export class Renderer {
     ctx.beginPath(); ctx.rect(layout.viewX0, layout.viewY0, layout.viewW, layout.viewH); ctx.clip();
     ctx.translate(WORLD.viewW / 2 + cam.ox, cam.groundScreen + cam.oy);
     ctx.rotate(cam.rot); ctx.scale(z, z); ctx.translate(-cam.x, -cam.y);
-    effects.drawTexts(ctx);
+    // The visible page in world units (rotation ignored: it is a few degrees at most), with the HUD band kept clear.
+    const toWX = (lx: number) => (lx - WORLD.viewW / 2 - cam.ox) / z + cam.x;
+    const toWY = (ly: number) => (ly - cam.groundScreen - cam.oy) / z + cam.y;
+    effects.drawTexts(ctx, { l: toWX(layout.viewX0), r: toWX(layout.viewX0 + layout.viewW), t: toWY(layout.viewY0 + (layout.portrait ? 40 : 96)) });
     ctx.restore();
     void dt;
   }

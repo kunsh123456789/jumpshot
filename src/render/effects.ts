@@ -170,6 +170,20 @@ export class Effects {
     const t = this.texts.acquire();
     t.text = text; t.x = x + fxRng.range(-10, 10); t.y = y; t.vy = -150 - size * 2; t.vx = fxRng.range(-30, 30);
     t.life = 0; t.max = life; t.color = color; t.size = size; t.outline = outline;
+    // Pixel look: a new pop-up that would land on a fresh one stacks above it instead (no "BREAK!36CRACK" piles).
+    if (this.paperText) {
+      const ts = this.texts;
+      for (let pass = 0; pass < 4; pass++) {
+        let moved = false;
+        for (let i = 0; i < ts.count; i++) {
+          const o = ts.items[i];
+          if (o === t || o.life > o.max * 0.6) continue;
+          const halfW = (o.text.length * o.size + text.length * size) * 0.3;
+          if (Math.abs(o.x - t.x) < halfW && Math.abs(o.y - t.y) < (o.size + size) * 0.45) { t.y = o.y - (o.size + size) * 0.5; t.vy = Math.min(t.vy, o.vy); moved = true; }
+        }
+        if (!moved) break;
+      }
+    }
   }
 
   update(dt: number): void {
@@ -321,7 +335,9 @@ export class Effects {
   /** Ink look: handwritten, stepped floating text (set by the Game each frame). */
   paperText = false;
 
-  drawTexts(ctx: CanvasRenderingContext2D): void {
+  /** Draw the floating texts. `keep` (Pixel look): the visible world rectangle, so texts near an edge are
+   *  nudged inside it (and below the HUD) instead of being cut off. */
+  drawTexts(ctx: CanvasRenderingContext2D, keep?: { l: number; r: number; t: number }): void {
     const ts = this.texts;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -336,9 +352,15 @@ export class Effects {
       ctx.font = `italic ${size}px "Russo One", "Arial Black", sans-serif`;
       ctx.lineWidth = Math.max(3, size * 0.2);
       ctx.strokeStyle = '#0b1026';
-      ctx.strokeText(t.text, t.x, t.y);
+      let x = t.x, y = t.y;
+      if (keep) {
+        const hw = ctx.measureText(t.text).width / 2 + ctx.lineWidth;
+        x = Math.max(keep.l + hw, Math.min(keep.r - hw, x));
+        y = Math.max(keep.t + size * 0.6, y);
+      }
+      ctx.strokeText(t.text, x, y);
       ctx.fillStyle = ARCADE[t.color] ?? t.color;
-      ctx.fillText(t.text, t.x, t.y);
+      ctx.fillText(t.text, x, y);
     }
     ctx.globalAlpha = 1;
   }

@@ -506,3 +506,9 @@ body.perf .sp.ready .bar::after { opacity: .8; }
 #ui .layer.home .lo-head { position: static; padding: var(--s1) 0; }
 @media (max-height: 560px) and (min-aspect-ratio: 4/5) { .ttl-extra { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); } .ttl-extra .btn { min-width: calc(var(--u) * 130px); } }
 .hm-pose { align-self: center; margin: 0 0 var(--s1); }
+
+/* ---- Refinement pass 2 (Pixel / ink look only): legible banner subtitles on light paper, and the
+   breather's swap strip lifted clear of the hero's head. ---- */
+.ink .banner small { display: table; margin: var(--s2) auto 0; padding: calc(var(--u) * 3px) var(--s3); background: var(--scrim); transform: skewX(var(--skew)); text-shadow: none; }
+.ink .banner { top: 24%; }
+.ink .swap { top: 41%; }
