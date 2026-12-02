@@ -957,3 +957,23 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 ## Weapon upgrades are switched off until approved
 - The upgrade system waits for the player's OK on its preview, so `UPGRADES_LIVE` (data/upgrades.ts) keeps all of it off in the game: no panel, badges, coin lines, payouts or effects. Tests turn it on with `?upgrades`.
 - That lets the refinement update ship without the unapproved feature. Approving it means removing the flag.
+
+## Refinement pass 2 (the "everything refining" update)
+- **Audit:** every screen at desktop, phone landscape and phone portrait in the default setup (Pixel look, Rhythm Mode), with checks for console errors and overflowing or clipped text; combat strips for three weapons in real time; a CPU profile of a crowded wave; and a 20-wave balance bot for every weapon.
+  - No console errors, no overflowing or clipped UI text.
+  - JavaScript is light (55% idle in a crowd). Frame time goes to canvas rasterising, which phones do on the GPU, so no perf work was needed.
+- **Fixed, all looks (layout bugs, not style):**
+  - Portrait tutorial: the hint card and the SKIP button no longer cover the Special bar.
+  - The results screen shows "—" for the best combo when there wasn't one, instead of "0 hits · 0 dmg".
+- **Pixel look only (the player's rule), shown in the preview before shipping:**
+  - Banner subtitles ("+1,000 · +35% HP") sit on a dark tag. White text on light paper was hard to read.
+  - Banners and the breather's swap strip sit higher, so the strip no longer covers the hero's head.
+  - Pop-up texts: a new one that would land on a fresh one stacks above it. Texts near the page edge or under the HUD are nudged inside instead of being cut off.
+  - Camera: the locked wide shot lifts gently when the hero, an enemy being juggled, or the grapple's roof anchor climbs into the HUD band. It's capped so the floor stays 60 px clear of the bottom edge.
+  - A small red P1 chevron bobs over the hero while 3+ enemies are close, because the black hero is easy to lose among black enemies. It's on/off with hysteresis (no fading, since the palette is 1-bit) and hidden during Specials.
+  - `html.ink` is set from the look, so Pixel-only CSS can be scoped.
+- **Looked at and left alone:**
+  - The black world behind WAVE CLEAR in manual-mode captures was a capture artifact; real-time play draws the page.
+  - The short inverted impact frames are 0.03 s, as designed.
+  - In portrait the fighters stand in the touch pad's band, the same as landscape; that's the game's design.
+  - The Roadmap footer runs under a sticky DONE bar only until scrolled.

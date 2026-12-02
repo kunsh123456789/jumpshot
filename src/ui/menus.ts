@@ -724,7 +724,7 @@ export class Menus {
     p.className = 'panel';
     p.style.maxWidth = 'min(94vw, calc(var(--u) * 760px))';
     const rows: [string, string | number][] = [
-      ['Wave reached', r.wave], ['Best combo', `${r.bestHits} hits · ${r.bestDamage} dmg`], ['Best combo rank', STYLE.ranks[r.bestRank]], ['K.O.s', r.kos],
+      ['Wave reached', r.wave], ['Best combo', r.bestHits > 0 ? `${r.bestHits} hits · ${r.bestDamage} dmg` : '—'], ['Best combo rank', STYLE.ranks[r.bestRank]], ['K.O.s', r.kos],
       ['Perfect parries', r.parries], ['Finishers', r.finishers],
     ];
     if (r.coins) rows.push(['Coins earned', `+${r.coins.run} · ${r.coins.total} to spend`]);
