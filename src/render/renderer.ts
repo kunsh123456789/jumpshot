@@ -159,6 +159,26 @@ export class Renderer {
   }
 
   /**
+   * Refinement pass 2: an enemy winding up an attack off-screen gets a red pen arrow at that edge of the
+   * page (at its chest height), so the hit never comes from nowhere. Blinks with the drawing step.
+   */
+  private drawEdgeWarn(g: CanvasRenderingContext2D, world: World, cam: Camera, z: number, time: number, wpp: number): void {
+    if (world.special.busy) return;
+    const L = cam.x + (layout.viewX0 - WORLD.viewW / 2) / z, R = cam.x + (layout.viewX0 + layout.viewW - WORLD.viewW / 2) / z;
+    const m = 18 * wpp, s = 9 * wpp;
+    if (Math.floor(time * 8) % 2 === 1) return;
+    g.fillStyle = INK.red;
+    for (const e of world.enemies) {
+      if (!e.alive || !(e.state === 'windup' || e.telegraph > 0)) continue;
+      const side = e.x < L - 10 ? -1 : e.x > R + 10 ? 1 : 0;
+      if (!side) continue;
+      const x = side < 0 ? L + m : R - m, y = Math.min(WORLD.groundY - 20, e.y - 90 * e.scale);
+      g.beginPath(); g.moveTo(x + side * s, y); g.lineTo(x - side * s * 0.6, y - s); g.lineTo(x - side * s * 0.6, y + s); g.closePath(); g.fill();
+      g.fillRect(side > 0 ? x - 1.7 * s : x + 0.5 * s, y - 3 * wpp, 1.2 * s, 6 * wpp);
+    }
+  }
+
+  /**
    * Ink page: white page, thick floor, stippled reflections, ink figures and FX.
    * Pixel Look draws into a low-res canvas, snaps it to the palette (no
    * anti-aliasing) and upscales it with nearest-neighbor; Crisp draws the same
@@ -234,6 +254,7 @@ export class Renderer {
     drawPowerFx(g, world, alpha, time, wpp);
     for (const f of order) drawInkFighter(g, f, alpha, time, wpp);
     this.drawP1Mark(g, world, alpha, time, wpp);
+    this.drawEdgeWarn(g, world, cam, z, time, wpp);
     drawWeaponFx(g, world, alpha, time, wpp);
     drawMoveset2Fx(g, world, time, wpp);
     drawExtraFx(g, world, alpha, time, wpp);
