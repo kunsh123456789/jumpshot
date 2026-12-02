@@ -977,3 +977,7 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - The short inverted impact frames are 0.03 s, as designed.
   - In portrait the fighters stand in the touch pad's band, the same as landscape; that's the game's design.
   - The Roadmap footer runs under a sticky DONE bar only until scrolled.
+- **Hook feel fixes (found by the playtest bot: hook landed 0 finishers in 20 waves, while fists landed 67 and staff 75):**
+  - *Rappel-on-spam fired during ordinary fast play.* 4 swipes in 36 frames meant a normal 5-swipes-a-second combo counted as "spam", and the hook rappelled away 133 times in 2 minutes. It now takes 5 swipes within 32 frames (about 8 a second, real mashing), counted on a real-time clock (`world.realFrames`, +1/scale per step), so slow-motion can't bunch normal swipes up. A 5-a-second combo now rappels 0 times.
+  - *Air-↓ always pounded, even when the HUD said "↓ AIR FINISHER!".* The grapple input ran before the Air Finisher check. Now ↓ takes the Air Finisher when one is on offer (the HUD hint's exact test), and pounds otherwise.
+  - Mechanics only, so these ship without a preview (as the grapple tuning did). The Classic fingerprint is unchanged, since hook's grapple passive is New-moveset only.
