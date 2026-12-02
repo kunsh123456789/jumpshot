@@ -28,6 +28,8 @@ export class Renderer {
   /** Extra world-space draw hook (projectiles, pickups, hazards). */
   drawExtras: ((ctx: CanvasRenderingContext2D, alpha: number, time: number) => void) | null = null;
   private order: Fighter[] = [];
+  /** Pixel look: the P1 marker over the hero in a crowd (on/off with hysteresis, no alpha: the palette is 1-bit). */
+  private p1Mark = false;
   /** Interpolated player hip position from the last rendered frame (smoothness tests). */
   lastPlayerX = 0; lastPlayerY = 0;
 
@@ -140,6 +142,23 @@ export class Renderer {
   }
 
   /**
+   * Refinement pass 2: in a crowd the black hero is easy to lose among black enemies, so a small red
+   * pen chevron bobs over its head while 3+ enemies stand close (hidden again under 2; never in cinematics).
+   */
+  private drawP1Mark(g: CanvasRenderingContext2D, world: World, alpha: number, time: number, wpp: number): void {
+    const p = world.player;
+    if (!p.alive || world.special.busy || world.gameOver) { this.p1Mark = false; return; }
+    let near = 0;
+    for (const e of world.enemies) if (e.alive && Math.abs(e.x - p.x) < 320) near++;
+    if (near >= 3) this.p1Mark = true; else if (near < 2) this.p1Mark = false;
+    if (!this.p1Mark) return;
+    const x = p.px + (p.x - p.px) * alpha, y = p.py + (p.y - p.py) * alpha - 178 * p.scale - Math.round(Math.sin(time * 5) * 2) * 2 * wpp;
+    const s = 6 * wpp;
+    g.fillStyle = INK.red;
+    g.beginPath(); g.moveTo(x - s, y - s); g.lineTo(x + s, y - s); g.lineTo(x, y + s * 0.6); g.closePath(); g.fill();
+  }
+
+  /**
    * Ink page: white page, thick floor, stippled reflections, ink figures and FX.
    * Pixel Look draws into a low-res canvas, snaps it to the palette (no
    * anti-aliasing) and upscales it with nearest-neighbor; Crisp draws the same
@@ -214,6 +233,7 @@ export class Renderer {
     drawGrappleFx(g, world, alpha, time, wpp);
     drawPowerFx(g, world, alpha, time, wpp);
     for (const f of order) drawInkFighter(g, f, alpha, time, wpp);
+    this.drawP1Mark(g, world, alpha, time, wpp);
     drawWeaponFx(g, world, alpha, time, wpp);
     drawMoveset2Fx(g, world, time, wpp);
     drawExtraFx(g, world, alpha, time, wpp);
