@@ -32,6 +32,12 @@ The **Character** screen (title screen, or **Character** in the pause menu) lets
 - **Boss and elite fights:** the Colossus rolls a wrecking ball, and an elite's attack can lock blades with yours. Swing again during the lock to win the clash.
 - **Stages:** an indoor stage with lamps, stairs and breakable crates; rain waves; a starfield on the Shadow fight.
 - **Effects:** a VS card on boss waves, a red tear frame on blade finishers, and a scanline blur on dodges.
+- **Readability (refinement pass 2):**
+  - The camera lifts gently to keep high launches and grapple swings in view.
+  - A red P1 chevron marks the hero in crowds.
+  - Red arrows at the page edge warn of off-screen attacks.
+  - Pop-up words stack instead of piling up, and stay on the page.
+  - Banner subtitles sit on a dark tag.
 
 ## Run it
 
