@@ -176,7 +176,15 @@ The interface is a bold arcade-fighter design: navy plates, a cyan / magenta / g
 
 **Finishers from your sketches.** Hammer: **HAMMER CRUSH**. Ice: **ICE SPEAR**: the last enemy is dazed, you lunge, a spear drives clean through it with an impact-frame flash, then it shatters.
 
-**Weapon upgrades.** Clearing waves earns COINS (10 + 2 per wave cleared this run, +40 for a boss). In the Loadout (Character → CHANGE WEAPON), spend them on each weapon's POWER (+6% damage per level), FOCUS (+10% Special charge per level) and GUARD (−5% damage taken per level), up to 5 levels each. REFUND gives a weapon's coins back. Upgrades apply in the Pixel look. The code is in `src/data/upgrades.ts`.
+**Weapon upgrades and switching (Pixel look).**
+- **After every wave,** pick one upgrade, which levels up *all* your weapons for the rest of the run:
+  - POWER: +6% damage per level.
+  - FOCUS: the Special bar fills 10% faster per level.
+  - GUARD: −5% damage taken per level.
+  - Each goes up to level 5. The breather waits for your pick, and chooses the lowest track for you after 15 s.
+- **Mid-wave,** once half a wave is down, a **weapon crate** drops near you holding a different weapon. Walk over it to switch.
+- **Any switch during a run** (crate or the swap strip) lights **SWITCH UP!**: +20% damage and a 30% faster Special for 8 s of fighting.
+- The code is in `src/data/upgrades.ts` and `src/sim/crates.ts`.
 
 **Roadmap.** The title screen's **ROADMAP** button shows waves 1-40 as four stages of ten, each ending in a boss. Tap (or focus) a wave for its enemies, what is new, the arena and page, the HP and damage scaling, and boss notes; cleared waves are green and your best wave is outlined. **Click any wave to play from it**: Rhythm Mode picks a song first, Retry restarts at that wave, and a run started past wave 1 is practice, so it doesn't change your high score or best wave. It is built from the real wave tables, and the same data is written out in `ROADMAP.md`.
 

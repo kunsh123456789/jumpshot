@@ -112,7 +112,7 @@ export class CinePlayer {
     this.freezeOthers = !!opt.freeze;
     this.held.length = 0;
     const c: CineCtx = {
-      w, p, main, group, weaponId: opt.weapon ?? w.weapon.id, f: 0, tier: opt.tier ?? 1, qte: opt.qte ?? 0, dmg: (opt.dmg ?? 1) * upgMods(opt.weapon ?? w.weapon.id).power, aim: opt.aim ?? 0,
+      w, p, main, group, weaponId: opt.weapon ?? w.weapon.id, f: 0, tier: opt.tier ?? 1, qte: opt.qte ?? 0, dmg: (opt.dmg ?? 1) * upgMods(w).power, aim: opt.aim ?? 0,
       v: {}, vis: emptyVis(), skipping: false, bossDmg: 0,
     };
     this.ctx = c;

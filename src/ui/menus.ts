@@ -1,5 +1,5 @@
 import { settings, saveSettings, save, updateHero, resetHero, resetSettingsToDefaults } from '../core/settings';
-import { UPGRADES_LIVE, TRACKS, UPGRADE_MAX, WEAPON_MAX_LEVEL, buyUpgrade, levels, nextCost, refundWeapon, weaponLevel } from '../data/upgrades';
+import { TRACKS, UPGRADE_MAX, type Levels, type TrackId } from '../data/upgrades';
 import { audio } from '../core/audio';
 import { WEAPONS, activeDef, availableWeapons, type WeaponDef, type WeaponId } from '../data/weapons';
 import { MOVES } from '../data/moves';
@@ -343,7 +343,7 @@ export class Menus {
     preview.onPose = (n) => { cap.textContent = n + ' · tap to change pose'; };
     cv.addEventListener('click', (e) => { e.stopPropagation(); audio.ui('move'); preview.nextPose(); });
     const stats = document.createElement('div'); stats.className = 'hm-stats';
-    stats.innerHTML = `<span>BEST <b>${save.highScore.toLocaleString()}</b></span><span>WAVE <b>${save.bestWave}</b></span><span>COMBO <b>${save.bestCombo}</b></span>${UPGRADES_LIVE ? `<span>COINS <b>${save.coins}</b></span>` : ''}`;
+    stats.innerHTML = `<span>BEST <b>${save.highScore.toLocaleString()}</b></span><span>WAVE <b>${save.bestWave}</b></span><span>COMBO <b>${save.bestCombo}</b></span>`;
     left.append(cv, cap);
     this.btn(left, 'CHANGE POSE', () => preview.nextPose(), 'btn small hm-pose', 'retry').id = 'home-pose';
     left.append(stats);
@@ -355,7 +355,7 @@ export class Menus {
     const wp = document.createElement('div'); wp.className = 'hm-weapon';
     const renderWeapon = () => {
       const w = activeDef(WEAPONS[save.weapon as WeaponId] ?? WEAPONS.fists);
-      wp.innerHTML = `<div class="hm-wname">${icon(w.id)} <b>${w.name.toUpperCase()}</b>${w.id !== 'raygun' && UPGRADES_LIVE ? `<em class="lo-lv">LV ${weaponLevel(w.id)}/${WEAPON_MAX_LEVEL}</em>` : ''}</div><div class="hint">${w.desc}</div>`;
+      wp.innerHTML = `<div class="hm-wname">${icon(w.id)} <b>${w.name.toUpperCase()}</b></div><div class="hint">${w.desc}</div>`;
       this.btn(wp, 'CHANGE WEAPON', () => { preview.stop(); this.close('home'); o.onWeapon(); }, 'btn small', 'check').id = 'home-weapon';
       preview.setWeapon(w.id);
     };
@@ -475,41 +475,8 @@ export class Menus {
     desc.className = 'lo-desc';
     const sheet = document.createElement('div');
     sheet.className = 'lo-sheet';
-    const upg = document.createElement('div');
-    upg.className = 'lo-upg';
-    det.append(cv, cap, desc, upg, sheet);
+    det.append(cv, cap, desc, sheet);
     const preview = new MovePreview(cv, (l) => { cap.textContent = l; });
-    const lvTag = (id: WeaponId): string => { if (!UPGRADES_LIVE) return ''; const lv = weaponLevel(id); return lv > 0 ? `<em class="lo-lv">LV ${lv}</em>` : ''; };
-    /** The selected weapon's upgrade tracks: pips, what the level does, and a buy button. */
-    const renderUpg = (id: WeaponId) => {
-      upg.textContent = '';
-      if (id === 'raygun' || !UPGRADES_LIVE) return;
-      const l = levels(id);
-      const head = document.createElement('div'); head.className = 'lo-upg-h';
-      head.innerHTML = `<b>UPGRADES</b><span>LV ${weaponLevel(id)}/${WEAPON_MAX_LEVEL}</span><span class="lo-coins" id="lo-coins">${save.coins} COINS</span>`;
-      upg.appendChild(head);
-      for (const t of TRACKS) {
-        const lv = l[t.id], cost = nextCost(id, t.id);
-        const r = document.createElement('div'); r.className = 'lo-upg-row';
-        r.innerHTML = `<span class="lo-upg-n">${t.name}</span><span class="lo-pips" aria-label="${t.name} level ${lv} of ${UPGRADE_MAX}">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(UPGRADE_MAX - lv)}</span><span class="lo-upg-w">${lv > 0 ? t.what(lv) : t.what(1) + ' per level'}</span>`;
-        const b = this.btn(r, cost === null ? 'MAX' : `UP · ${cost}`, () => {
-          if (buyUpgrade(id, t.id)) { audio.ui('clear'); renderUpg(id); refreshTile(id); } else audio.ui('back');
-        }, 'btn small lo-buy');
-        b.id = `lo-up-${t.id}`;
-        if (cost === null || save.coins < cost) b.setAttribute('aria-disabled', 'true');
-        upg.appendChild(r);
-      }
-      const foot = document.createElement('div'); foot.className = 'lo-upg-f';
-      foot.innerHTML = '<span>Earn coins by clearing waves. Upgrades work in the Pixel look.</span>';
-      if (weaponLevel(id) > 0) this.btn(foot, 'REFUND', () => { refundWeapon(id); audio.ui('back'); renderUpg(id); refreshTile(id); }, 'btn small lo-refund').id = 'lo-refund';
-      upg.appendChild(foot);
-    };
-    const refreshTile = (id: WeaponId) => {
-      const c = tiles.querySelector<HTMLElement>(`.tile[data-id="${id}"]`);
-      if (!c) return;
-      c.querySelector('.lo-lv')?.remove();
-      c.insertAdjacentHTML('beforeend', lvTag(id));
-    };
     const right = document.createElement('div');
     right.className = 'lo-right';
     const tiles = document.createElement('div');
@@ -523,7 +490,6 @@ export class Menus {
       const w = activeDef(WEAPONS[id]);
       (det.querySelector('[data-k=name]') as HTMLElement).innerHTML = `${icon(id)} ${w.name.toUpperCase()}`;
       desc.textContent = w.desc;
-      renderUpg(id);
       preview.setWeapon(w);
       sheet.innerHTML = cheatSheet(w);
       onPick(id);
@@ -535,7 +501,7 @@ export class Menus {
       c.className = 'tile';
       c.dataset.id = id;
       c.setAttribute('role', 'option');
-      c.innerHTML = `<span class="k">${i < 10 ? (i + 1) % 10 : ''}</span>${icon(id)}<small>${w.name.replace('Paper Plane Swarm', 'Paper Planes').replace('Boomerang ', '')}</small>${lvTag(id)}`;
+      c.innerHTML = `<span class="k">${i < 10 ? (i + 1) % 10 : ''}</span>${icon(id)}<small>${w.name.replace('Paper Plane Swarm', 'Paper Planes').replace('Boomerang ', '')}</small>`;
       c.addEventListener('click', (e) => { e.stopPropagation(); audio.unlock(); audio.ui('select'); pick(id); });
       tiles.appendChild(c);
     });
@@ -559,6 +525,36 @@ export class Menus {
   }
 
   /** Between waves: a small non-blocking strip of weapon tiles; tap (or press 1-0 / Q / E) to swap instantly. */
+  /**
+   * After a wave (Pixel look): pick ONE upgrade; it levels up every weapon for the rest of the run, so switching
+   * weapons keeps it. The breather waits for the pick (the Game auto-picks after a while).
+   */
+  showUpgradePick(levels: Levels, onPick: (t: TrackId) => void): void {
+    const el = this.layer('upick', 'layer passthrough');
+    el.style.pointerEvents = 'none';
+    const box = document.createElement('div');
+    box.className = 'upick';
+    box.innerHTML = '<span class="lbl">PICK AN UPGRADE · ALL WEAPONS</span>';
+    const row = document.createElement('div');
+    row.className = 'up-row';
+    for (const t of TRACKS) {
+      const lv = levels[t.id], maxed = lv >= UPGRADE_MAX;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'up-card';
+      b.id = 'up-' + t.id;
+      b.disabled = maxed;
+      b.innerHTML = `<b>${t.name}</b><span class="lo-pips">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(UPGRADE_MAX - lv)}</span>` +
+        `<small>${maxed ? 'MAXED' : `LV ${lv} → ${lv + 1}`}</small><span class="up-what">${maxed ? t.what(lv) : t.what(lv + 1)}</span>`;
+      b.setAttribute('aria-label', `${t.name}: ${maxed ? 'maxed' : `level ${lv + 1}, ${t.what(lv + 1)}`}`);
+      b.addEventListener('click', (e) => { e.stopPropagation(); audio.unlock(); if (!maxed) onPick(t.id); });
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    box.style.pointerEvents = 'auto';
+    el.appendChild(box);
+  }
+
   showSwap(current: WeaponId, onSwap: (id: WeaponId) => void): void {
     const el = this.layer('swap', 'layer passthrough');
     el.style.pointerEvents = 'none';
@@ -713,8 +709,8 @@ export class Menus {
   showResults(r: {
     score: number; high: number; newHigh: boolean; wave: number; bestHits: number; bestDamage: number; bestRank: number;
     kos: number; parries: number; finishers: number; maxRank: number;
-    /** Weapon-upgrade coins earned this run, and the total to spend. */
-    coins?: { run: number; total: number };
+    /** The run's upgrade levels (Pixel look), e.g. "POWER 3 · FOCUS 2 · GUARD 1". */
+    upgrades?: string;
     /** Rhythm Mode only. */
     rhythm?: { label: string; counts: number[]; bestStreak: number; accuracy: number } | null;
   }, onRetry: () => void, onTitle: () => void): void {
@@ -727,7 +723,7 @@ export class Menus {
       ['Wave reached', r.wave], ['Best combo', r.bestHits > 0 ? `${r.bestHits} hits · ${r.bestDamage} dmg` : '—'], ['Best combo rank', STYLE.ranks[r.bestRank]], ['K.O.s', r.kos],
       ['Perfect parries', r.parries], ['Finishers', r.finishers],
     ];
-    if (r.coins) rows.push(['Coins earned', `+${r.coins.run} · ${r.coins.total} to spend`]);
+    if (r.upgrades) rows.push(['Upgrades', r.upgrades]);
     if (r.rhythm) {
       const c = r.rhythm.counts;
       rows.push(['Song', r.rhythm.label], ['Beat accuracy', `${Math.round(r.rhythm.accuracy * 100)}%`], ['Best streak', r.rhythm.bestStreak], ['Judgments', `${c[3]} P · ${c[2]} G · ${c[1]} OK · ${c[0]} miss`]);

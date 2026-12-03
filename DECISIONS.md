@@ -992,3 +992,22 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Hook air ↓ is always the Rappel Pound again (player's call):** "the hook down attack is not the rappel down thing anymore. it should be how it was before."
   - The Air Finisher exception is removed.
   - The HUD's "↓ AIR FINISHER!" hint is hidden while the hook is equipped, since ↓ never does a finisher with it.
+
+## Weapon upgrades, redesigned: per round, for all weapons, plus mid-wave crates
+- The player's ask: "at the end of every round i can upgrade an aspect of all my weapons at once. i want to promote being able to switch weapons. also add opportunities in mid level where you can swap weapons."
+- **The coin shop is gone.** No coins, no per-weapon levels, no loadout panel, no coin lines.
+  - Old saves drop their `coins` and `upgrades` fields on load.
+- **Per-round pick:** after each wave a panel offers POWER / FOCUS / GUARD.
+  - The pick applies to every weapon for this run only; a new run starts at 0. Same per-level values and level-5 cap as before.
+  - The breather waits for the pick, because 3 s is too short to choose. After 15 s it auto-picks the lowest track (POWER on ties), so nobody soft-locks when away.
+  - While the panel is open, the swap strip moves to the bottom of the screen so both fit.
+  - Once all three tracks are maxed, the panel stops appearing.
+- **Mid-wave weapon crate:** once half a wave's enemies are down (waves of 4+), one crate drops about 230 units from the hero, toward the middle of the page.
+  - It holds a random different weapon, waits 12 s and blinks for its last 3 s.
+  - Walking over it switches weapons. The Game equips it at the start of the next step, never mid-step.
+- **SWITCH UP:** any weapon change during a run (crate or swap strip) gives +20% damage and +30% Special gain for 480 frames.
+  - The timer only counts while enemies are alive, so a breather swap carries into the next wave.
+  - A red HUD chip shows while it burns.
+  - The tutorial and training room don't grant it.
+- **Scope:** all of it is Pixel look only (the player's rule). The crate and pick code never runs in Classic / smooth, so the Classic fingerprint is unchanged.
+- **Roadmap practice runs** start at upgrade level 0, like any run.

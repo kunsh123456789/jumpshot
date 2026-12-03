@@ -217,6 +217,7 @@ export class FxDirector {
       audio.boom(); audio.weapon('thunder');
     });
     // Each weapon's signature moment gets the slow-mo treatment (TimeControl; locked off in Rhythm Mode).
+    ev.on('crateLand', (e) => { effects.dust(e.x, WORLD.groundY, 0.6); audio.boom(); this.cam.shake(3, 0, 1, 0); });
     ev.on('weaponMoment', (e) => { this.time.slowmo(e.scale, e.sec); this.cam.focus(0.2, 0.5); if (!settings.reduceFlashes) { crescentFlash(e.x, e.y, 1); effects.invert = Math.max(effects.invert, ANIM.invertSec * 1.5); } });
     ev.on('burst', (e) => {
       const r = effects.spawn(2, e.x, e.y, 0, 0, 0.4, 20, '#ff5050'); r.size2 = 200;

@@ -1,5 +1,5 @@
 import { layout } from './core/layout';
-import { UPGRADES_LIVE, addCoins, waveCoins } from './data/upgrades';
+import { SWITCH_UP, TRACKS, allMaxed, autoPick, upgradesOn, type TrackId } from './data/upgrades';
 import { Camera } from './core/camera';
 import { TimeControl } from './core/time';
 import { noteRank, save, saveSettings, settings, wipeAllAndReload, writeSave } from './core/settings';
@@ -42,6 +42,9 @@ import { UiNav } from './ui/nav';
 type GState = 'title' | 'tutorial' | 'training' | 'countdown' | 'playing' | 'breather' | 'gameover';
 
 /** Top-level game: owns world, renderer, input, UI and the state machine. */
+/** Seconds the breather waits for the upgrade pick before choosing for you (no soft-lock when away). */
+const UPGRADE_PICK_SEC = 15;
+
 export class Game {
   readonly time = new TimeControl();
   readonly cam = new Camera();
@@ -217,7 +220,14 @@ export class Game {
 
   /** Equip a weapon for this run (loadout choice or a between-wave swap); first time: show its tooltip. */
   private equip(id: string, swap: boolean): void {
+    const prev = this.world.weapon.id;
     this.world.setWeapon(id);
+    // SWITCH UP: changing weapons mid-run (breather strip or a crate) gives a short boost (Pixel look).
+    if (swap && upgradesOn() && this.world.weapon.id !== prev && (this.state === 'playing' || this.state === 'breather' || this.state === 'countdown')) {
+      this.world.switchUp = SWITCH_UP.frames;
+      const p = this.world.player;
+      this.world.events.emit('text', { text: 'SWITCH UP!', x: p.x, y: p.y - 260, color: '#e22424', size: 28 });
+    }
     if (this.world.weapon.id === 'raygun') this.cheated = true;
     save.weapon = this.world.weapon.id;
     const p = this.world.player;
@@ -240,9 +250,8 @@ export class Game {
   }
   /** The wave a run starts at (1 unless picked on the Roadmap). */
   private startWave = 1;
-  /** Coins earned this run (weapon upgrades); none with God Mode, Nuke or the Ray Gun. */
-  private runCoins = 0;
-  private get coinsOff(): boolean { return !UPGRADES_LIVE || settings.cheatGod || settings.cheatNuke || this.world.weapon.id === 'raygun'; }
+  /** After a wave: the run's upgrade pick is open, and the breather waits for it (auto-pick after UPGRADE_PICK_SEC). */
+  private pickPending = false;
 
   private startFromTitle(): void {
     this.startWave = 1;
@@ -462,7 +471,7 @@ export class Game {
     this.world.reset();
     this.world.setTraits(save.hero.traits);
     this.nextWave = this.startWave;
-    this.runCoins = 0;
+    this.pickPending = false;
     this.pad.demo = false;
     this.pad.hint = -1;
     this.pad.hintLabel = '';
@@ -529,9 +538,7 @@ export class Game {
     p.hp = Math.min(p.maxHp, p.hp + p.maxHp * WAVES_T.healFraction);
     if (p.state === 'idle' || p.state === 'walk') { p.cue = 'victory'; p.cueSerial++; }
     if (this.startWave <= 1) save.bestWave = Math.max(save.bestWave, this.nextWave);
-    const coins = this.coinsOff ? 0 : waveCoins(this.nextWave, this.nextWave - this.startWave + 1);
-    if (coins > 0) { this.runCoins += coins; addCoins(coins); }
-    this.menus.banner('WAVE CLEAR', `+${(SCORE.waveClear * this.nextWave).toLocaleString()}  ·  +${Math.round(WAVES_T.healFraction * 100)}% HP${coins > 0 ? `  ·  +${coins} COINS` : ''}`, 1500);
+    this.menus.banner('WAVE CLEAR', `+${(SCORE.waveClear * this.nextWave).toLocaleString()}  ·  +${Math.round(WAVES_T.healFraction * 100)}% HP`, 1500);
     audio.ui('clear');
     // Breather: the arena is already empty; reset the floor cracks, then the
     // next wave's title comes up and it auto-continues. Nothing blocks on a choice.
@@ -539,6 +546,23 @@ export class Game {
     this.nextWave++;
     this.setState('breather');
     this.menus.showSwap(this.world.weapon.id, (id) => this.equip(id, true));
+    // Pixel look: pick one upgrade for ALL weapons (this run only). The breather waits for the choice.
+    if (upgradesOn() && !allMaxed(this.world.runUpg)) {
+      this.pickPending = true;
+      this.menus.showUpgradePick(this.world.runUpg, (t) => this.pickUpgrade(t));
+    }
+  }
+
+  /** Apply the run's upgrade pick (every weapon shares it). */
+  private pickUpgrade(t: TrackId): void {
+    if (!this.pickPending) return;
+    this.pickPending = false;
+    this.world.runUpg[t]++;
+    this.menus.close('upick');
+    const def = TRACKS.find((x) => x.id === t)!;
+    const p = this.world.player;
+    this.world.events.emit('text', { text: `${def.name} LV ${this.world.runUpg[t]}!`, x: p.x, y: p.y - 230, color: '#2436e6', size: 26 });
+    audio.ui('clear');
   }
 
   private toGameOver(): void {
@@ -564,7 +588,7 @@ export class Game {
     this.menus.showResults({
       score, high: save.highScore, newHigh, wave: Math.max(1, this.world.wave), bestHits: c.bestHits, bestDamage: c.bestDamage,
       bestRank: c.bestRank, kos: c.totalKOs, parries: c.parries, finishers: c.finishers, maxRank: c.maxRankRun,
-      coins: UPGRADES_LIVE ? { run: this.runCoins, total: save.coins } : undefined,
+      upgrades: upgradesOn() ? TRACKS.map((t) => `${t.name} ${this.world.runUpg[t.id]}`).join(' · ') : undefined,
       rhythm: settings.rhythmMode && this.rhythm.stats.judged > 0
         ? { label: this.rhythm.label(), counts: this.rhythm.stats.counts, bestStreak: this.rhythm.stats.bestStreak, accuracy: this.rhythm.accuracy() } : null,
     }, () => this.startRun(), () => this.toTitle());
@@ -595,6 +619,8 @@ export class Game {
   /** One fixed simulation step (1/60 s). */
   step(): void {
     this.inputs.length = 0;
+    const crate = this.world.crates.pending;
+    if (crate) { this.world.crates.pending = null; this.equip(crate, true); }
     const nowMs = performance.now();
     this.keyboard.poll(nowMs);
     this.pad.pollHold(nowMs);
@@ -706,11 +732,13 @@ export class Game {
           this.world.wave = this.nextWave;
           this.world.waves.start(this.world, this.nextWave);
           this.menus.close('swap');
+          this.menus.close('upick');
           this.setState('playing');
         }
         break;
       case 'breather':
-        if (this.stateTime >= WAVES_T.breatherSec - WAVES_T.countdownSec) this.beginCountdown();
+        if (this.pickPending && this.stateTime >= UPGRADE_PICK_SEC) this.pickUpgrade(autoPick(this.world.runUpg));
+        if (!this.pickPending && this.stateTime >= WAVES_T.breatherSec - WAVES_T.countdownSec) this.beginCountdown();
         break;
       case 'tutorial':
         this.tutorial.update(this.world, dt);

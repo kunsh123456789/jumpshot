@@ -1,4 +1,5 @@
 import type { World } from '../sim/world';
+import { upgradesOn } from '../data/upgrades';
 import type { FxDirector } from '../render/fx';
 import { CINE, STYLE } from '../data/tuning';
 import { SPECIAL } from '../data/special';
@@ -60,7 +61,7 @@ export class ArcadeHud {
       <div class="tl">
         <div class="portrait" data-k="portrait"></div>
         <div class="hpbar"><i class="lag"></i><i class="fill"></i><div class="shine"></div></div>
-        <div class="hptag"><span class="chip"><span><b>P1</b><span data-k="hp">100 / 100</span></span></span><span class="chip" data-k="weapon"></span></div>
+        <div class="hptag"><span class="chip"><span><b>P1</b><span data-k="hp">100 / 100</span></span></span><span class="chip" data-k="weapon"></span><span class="chip swup" data-k="swup" hidden><span>SWITCH UP!</span></span></div>
         <div class="heat" hidden><span class="chip"><span data-k="heatlbl">HEAT</span></span><div class="bar"><i></i></div></div>
       </div>
       <div class="sp"><div class="flame"></div><div class="bar"></div><div class="t" data-k="sptxt">SPECIAL</div></div>
@@ -115,6 +116,7 @@ export class ArcadeHud {
       q(el, '[data-k=portrait]').innerHTML = icon(w.weapon.id);
       q(el, '[data-k=weapon]').innerHTML = `<span>${icon(w.weapon.id)}${w.weapon.name}</span>`;
     }
+    this.set('swup', String(upgradesOn() && w.switchUp > 0), (v) => { q(el, '[data-k=swup]').hidden = v !== 'true'; });
     const heat = w.weapon.heat;
     this.set('heatOn', String(!!heat), (v) => { q(el, '.heat').hidden = v !== 'true'; });
     if (heat) {

@@ -1,4 +1,6 @@
 import { layout } from '../core/layout';
+import { CRATE } from '../sim/crates';
+import { WEAPONS, type WeaponId } from '../data/weapons';
 import { drawWeaponFx, drawRefFx } from './weaponFx';
 import { drawExtraFx } from './weaponFx2';
 import { drawCineFx } from './cineFx';
@@ -179,6 +181,31 @@ export class Renderer {
   }
 
   /**
+   * Mid-wave weapon crate (sim/crates.ts): a pen-drawn box with the weapon's icon in blue, a bobbing arrow over it,
+   * blinking in its last seconds. Lines are authored in low-res pixels (wpp) so the palette snap keeps them.
+   */
+  private drawCrate(g: CanvasRenderingContext2D, world: World, time: number, wpp: number): void {
+    const c = world.crates.crate;
+    if (!c) return;
+    if (c.t > CRATE.life - CRATE.blinkAt && Math.floor(time * 8) % 2 === 1) return;
+    const W = 28 * wpp, H = 22 * wpp, x = c.x, y = c.y;
+    g.save();
+    g.fillStyle = INK.paper; g.fillRect(x - W / 2, y - H, W, H);
+    g.strokeStyle = INK.ink; g.lineWidth = 2 * wpp; g.lineJoin = 'miter';
+    g.strokeRect(x - W / 2, y - H, W, H);
+    g.beginPath(); g.moveTo(x - W / 2, y - H + 4 * wpp); g.lineTo(x + W / 2, y - H + 4 * wpp); g.stroke();
+    // the weapon's own icon, drawn in low-res pixel units
+    g.translate(x, y - H / 2 + 2 * wpp); g.scale(wpp, wpp);
+    WEAPONS[c.weapon as WeaponId]?.icon(g, 0, 0, 17, INK.blue);
+    g.restore();
+    if (c.landed) {
+      const ay = y - H - (8 + Math.round(Math.sin(time * 6) * 2)) * wpp, s = 5 * wpp;
+      g.fillStyle = INK.red;
+      g.beginPath(); g.moveTo(x - s, ay - s); g.lineTo(x + s, ay - s); g.lineTo(x, ay + s * 0.7); g.closePath(); g.fill();
+    }
+  }
+
+  /**
    * Ink page: white page, thick floor, stippled reflections, ink figures and FX.
    * Pixel Look draws into a low-res canvas, snaps it to the palette (no
    * anti-aliasing) and upscales it with nearest-neighbor; Crisp draws the same
@@ -261,6 +288,7 @@ export class Renderer {
     drawCineFx(g, world, alpha, time, wpp);
     drawRefFx(g, world, alpha, time, wpp, effects.invert > 0 && !settings.reduceFlashes);
     clip3Fx.drawWorld(g, world, wpp);
+    this.drawCrate(g, world, time, wpp);
     const pl = world.player;
     this.lastPlayerX = pl.px + (pl.x - pl.px) * alpha;
     this.lastPlayerY = pl.py + (pl.y - pl.py) * alpha;

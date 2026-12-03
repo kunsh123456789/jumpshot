@@ -21,7 +21,7 @@ import { sanitizeUpgrades } from './data/upgrades';
 
 loadSettings();
 loadSave();
-sanitizeUpgrades();
+sanitizeUpgrades(save as unknown as Record<string, unknown>);
 
 applyPerfClass();
 const canvas = document.getElementById('game') as HTMLCanvasElement;

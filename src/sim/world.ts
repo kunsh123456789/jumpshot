@@ -18,6 +18,8 @@ import { simRng } from '../core/rng';
 import type { RhythmSim } from '../rhythm/simHooks';
 import { WeaponSim } from './weapon';
 import { Clip3Sim } from './clip3Sim';
+import { Crates } from './crates';
+import { zeroLevels, type Levels } from '../data/upgrades';
 import { Moveset2 } from './moveset2';
 import { ko } from './combat';
 import { WEAPONS, weaponById, type WeaponDef } from '../data/weapons';
@@ -46,6 +48,12 @@ export class World {
   readonly v2 = new Moveset2();
   /** Clip 3 gameplay (Pixel look only): breakable walls, the wrecking ball, blade clash. */
   readonly c3 = new Clip3Sim();
+  /** Mid-wave weapon crates (Pixel look only). */
+  readonly crates = new Crates();
+  /** This run's upgrade levels (picked after each wave; every weapon shares them). */
+  runUpg: Levels = zeroLevels();
+  /** SWITCH UP frames left (set on a mid-run weapon switch; counts down only while enemies are alive). */
+  switchUp = 0;
   /** The hero's equipped traits as one modifiers object: the identity unless a run sets them (setTraits). */
   traits: TraitMods = IDENTITY;
   /** Grappling hook mobility (hook, New moveset): roof swings, wall zips, wall clings. */
@@ -120,6 +128,9 @@ export class World {
     this.wpn.reset();
     this.v2.reset();
     this.c3.reset();
+    this.crates.reset();
+    this.runUpg = zeroLevels();
+    this.switchUp = 0;
     this.grapple.reset();
     this.powers.reset();
     this.special.reset();
@@ -211,6 +222,8 @@ export class World {
       separate(this);
       this.ents.update(this);
       this.c3.update(this);
+      this.crates.update(this);
+      if (this.switchUp > 0 && this.enemies.some((e) => e.alive && e.kind !== 'dummy')) this.switchUp--;
     }
 
     // Remove finished enemies (in place, no allocation).

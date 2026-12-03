@@ -80,6 +80,9 @@ export interface SimEvents {
   bleed: { x: number; y: number };
   /** Clip 3 (Pixel look): a page edge smashed open; blades locking and the lock resolving. */
   wallBreak: { x: number; y: number; dir: number };
+  /** Mid-wave weapon crate (sim/crates.ts): it hit the floor / the hero walked over it. */
+  crateLand: { x: number; y: number };
+  cratePickup: { x: number; y: number; weapon: string };
   clash: { x: number; y: number; won: boolean; end: boolean };
   splat: { x: number; y: number; kind: string };
   /** A boss teleported (the witch). */
