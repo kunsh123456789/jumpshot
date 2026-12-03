@@ -34,8 +34,6 @@ export class World {
   player: Fighter;
   enemies: Fighter[] = [];
   frame = 0;
-  /** Real-time clock in 60 Hz frames: advances 1/scale per step, so slow-mo doesn't bunch real-time input up (set by the Game). */
-  realFrames = 0;
   readonly combo: ComboTracker;
   readonly ai = new EnemyAI();
   readonly waves = new WaveDirector();

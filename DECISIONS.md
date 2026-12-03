@@ -981,3 +981,11 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - *Rappel-on-spam fired during ordinary fast play.* 4 swipes in 36 frames meant a normal 5-swipes-a-second combo counted as "spam", and the hook rappelled away 133 times in 2 minutes. It now takes 5 swipes within 32 frames (about 8 a second, real mashing), counted on a real-time clock (`world.realFrames`, +1/scale per step), so slow-motion can't bunch normal swipes up. A 5-a-second combo now rappels 0 times.
   - *Air-↓ always pounded, even when the HUD said "↓ AIR FINISHER!".* The grapple input ran before the Air Finisher check. Now ↓ takes the Air Finisher when one is on offer (the HUD hint's exact test), and pounds otherwise.
   - Mechanics only, so these ship without a preview (as the grapple tuning did). The Classic fingerprint is unchanged, since hook's grapple passive is New-moveset only.
+
+## v46 shipped
+- The player answered "yea its calm" to the refinement preview and to the question of whether weapon upgrades should go in too, so both ship in v46.
+  - `UPGRADES_LIVE` is now true; setting it to false switches upgrades back off.
+  - The upgrade preview's open choices keep their defaults: the currency is called COINS, maxed weapons get no in-game glint, and prices stay at 30/60/100/150/210.
+- **Hook rappel put back (player's call):** "the change to hook put it back. the hook is weakest weapon already."
+  - Rappel-on-spam is back to 4 swipes in 36 sim frames, counted on `w.frame` as before. The frequent rappel acts as the hook's evasion, and the bot took about half the damage with it.
+  - The Air Finisher fix stays: ↓ takes the finisher only when the HUD offers it and pounds otherwise, so it only adds to the hook.

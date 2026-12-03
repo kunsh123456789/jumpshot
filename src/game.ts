@@ -595,7 +595,6 @@ export class Game {
   /** One fixed simulation step (1/60 s). */
   step(): void {
     this.inputs.length = 0;
-    this.world.realFrames += 1 / Math.max(0.05, this.time.scale);
     const nowMs = performance.now();
     this.keyboard.poll(nowMs);
     this.pad.pollHold(nowMs);

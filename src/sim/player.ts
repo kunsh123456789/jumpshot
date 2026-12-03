@@ -97,9 +97,8 @@ export class PlayerController {
    */
   private spamCheck(w: World): void {
     const p = w.player, g = w.grapple;
-    // Counted on the real-time clock: during slow-mo the sim runs slower, and normal-speed swipes would look like mashing.
-    this.spam.push(w.realFrames);
-    while (this.spam.length && w.realFrames - this.spam[0] > GRAPPLE.spamFrames) this.spam.shift();
+    this.spam.push(w.frame);
+    while (this.spam.length && w.frame - this.spam[0] > GRAPPLE.spamFrames) this.spam.shift();
     if (this.spam.length < GRAPPLE.spamCount) return;
     if (!p.alive || w.cine.active || w.special.busy || p.inHitState || p.state === 'hurt' || p.state === 'cling') return;
     this.spam.length = 0;

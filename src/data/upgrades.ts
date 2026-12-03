@@ -9,11 +9,8 @@ import type { WeaponId } from './weapons/types';
  * Pixel main style), and every multiplier is exactly 1 at level 0, so the Classic fingerprint and a
  * fresh save play frame for frame as before.
  */
-/**
- * Waiting for the player's OK (preview-first rule): while false, the whole system is off, with no
- * panel, badges, coin lines, payouts or effects. Tests can turn it on with ?upgrades.
- */
-export const UPGRADES_LIVE: boolean = typeof location !== 'undefined' && new URLSearchParams(location.search).has('upgrades');
+/** Approved by the player (v46). Set to false to switch the whole system off: panel, badges, coin lines, payouts and effects. */
+export const UPGRADES_LIVE: boolean = true;
 
 export type TrackId = 'power' | 'focus' | 'guard';
 export interface TrackDef { id: TrackId; name: string; per: number; what: (lv: number) => string }
