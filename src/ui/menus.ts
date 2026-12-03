@@ -207,7 +207,7 @@ export class Menus {
     const pctOf = (v: number) => `${Math.round(v * 100)}%`;
     const slider = (label: string, key: 'masterVolume' | 'musicVolume' | 'shake' | 'hitstop' | 'sensitivity' | 'padRegion', min: number, max: number, step: number, after?: () => void) =>
       range(label, 'set-' + key, min, max, step, () => settings[key], (v) => { settings[key] = v; audio.applyVolume(); after?.(); }, pctOf);
-    const check = (label: string, key: 'leftHanded' | 'debug' | 'reduceFlashes' | 'rhythmMode' | 'beatHud' | 'boil' | 'highContrast' | 'cheatGod' | 'cheatRayGun' | 'cheatNuke' | 'mobilePerf' | 'specialAssist', after?: () => void) => {
+    const check = (label: string, key: 'leftHanded' | 'debug' | 'reduceFlashes' | 'rhythmMode' | 'beatHud' | 'boil' | 'highContrast' | 'cheatGod' | 'cheatRayGun' | 'cheatNuke' | 'mobilePerf' | 'specialAssist' | 'weaponUpgrades', after?: () => void) => {
       const row = document.createElement('label');
       row.className = 'row';
       const span = document.createElement('span');
@@ -234,6 +234,7 @@ export class Menus {
     sec('PERFORMANCE');
     check('Mobile performance (less lag on phones)', 'mobilePerf', () => { applyPerfClass(); window.dispatchEvent(new Event('resize')); });
     sec('WEAPONS');
+    check('Round upgrades & weapon crates (Pixel look)', 'weaponUpgrades');
     select('Movesets', 'set-movesets', [['new', 'New (signature moves)'], ['original', 'Original']], () => settings.movesets, (v) => { settings.movesets = v as 'new' | 'original'; window.dispatchEvent(new Event('jumpshot-moveset')); });
     sec('CONTROLS');
     select('Tap / Space', 'set-tapAction', [['jump', 'Jump (double-tap = dodge)'], ['dodge', 'Dodge & parry (original)']], () => settings.tapAction, (v) => { settings.tapAction = v as 'jump' | 'dodge'; });

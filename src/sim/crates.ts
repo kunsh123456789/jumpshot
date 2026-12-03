@@ -1,5 +1,5 @@
 import type { World } from './world';
-import { DRAW } from '../render/drawStyle';
+import { upgradesOn } from '../data/upgrades';
 import { WORLD } from '../data/tuning';
 import { WEAPON_ORDER } from '../data/weapons';
 import { simRng } from '../core/rng';
@@ -21,7 +21,7 @@ export class Crates {
   /** A pickup the Game should equip at the start of its next step (never mid-step). */
   pending: string | null = null;
 
-  get on(): boolean { return DRAW.ink; }
+  get on(): boolean { return upgradesOn(); }
 
   reset(): void { this.crate = null; this.dropped = false; this.total = 0; this.pending = null; }
 

@@ -186,7 +186,7 @@ export class Renderer {
    */
   private drawCrate(g: CanvasRenderingContext2D, world: World, time: number, wpp: number): void {
     const c = world.crates.crate;
-    if (!c) return;
+    if (!c || !world.crates.on) return;
     if (c.t > CRATE.life - CRATE.blinkAt && Math.floor(time * 8) % 2 === 1) return;
     const W = 28 * wpp, H = 22 * wpp, x = c.x, y = c.y;
     g.save();

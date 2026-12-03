@@ -184,6 +184,7 @@ The interface is a bold arcade-fighter design: navy plates, a cyan / magenta / g
   - Each goes up to level 5. The breather waits for your pick, and chooses the lowest track for you after 15 s.
 - **Mid-wave,** once half a wave is down, a **weapon crate** drops near you holding a different weapon. Walk over it to switch.
 - **Any switch during a run** (crate or the swap strip) lights **SWITCH UP!**: +20% damage and a 30% faster Special for 8 s of fighting.
+- Turn it all off in Settings → Weapons → "Round upgrades & weapon crates".
 - The code is in `src/data/upgrades.ts` and `src/sim/crates.ts`.
 
 **Roadmap.** The title screen's **ROADMAP** button shows waves 1-40 as four stages of ten, each ending in a boss. Tap (or focus) a wave for its enemies, what is new, the arena and page, the HP and damage scaling, and boss notes; cleared waves are green and your best wave is outlined. **Click any wave to play from it**: Rhythm Mode picks a song first, Retry restarts at that wave, and a run started past wave 1 is practice, so it doesn't change your high score or best wave. It is built from the real wave tables, and the same data is written out in `ROADMAP.md`.

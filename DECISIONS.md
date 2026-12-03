@@ -1011,3 +1011,6 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - The tutorial and training room don't grant it.
 - **Scope:** all of it is Pixel look only (the player's rule). The crate and pick code never runs in Classic / smooth, so the Classic fingerprint is unchanged.
 - **Roadmap practice runs** start at upgrade level 0, like any run.
+- **Shipped as v48 with an off switch (player: "sure but make it toggeable").** Settings → Weapons → "Round upgrades & weapon crates (Pixel look)", on by default (`settings.weaponUpgrades`).
+  - Off means no upgrade pick, no crates, no SWITCH UP, and every multiplier stays 1.
+  - A crate already on the page disappears when the switch is turned off.

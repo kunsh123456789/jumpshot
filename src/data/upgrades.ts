@@ -1,4 +1,5 @@
 import { DRAW } from '../render/drawStyle';
+import { settings } from '../core/settings';
 import type { World } from '../sim/world';
 
 /**
@@ -22,8 +23,8 @@ export const SWITCH_UP = { frames: 480, power: 0.2, focus: 0.3 };
 export type Levels = Record<TrackId, number>;
 export const zeroLevels = (): Levels => ({ power: 0, focus: 0, guard: 0 });
 
-/** Is the system on this run? (Pixel look, a real run: not the tutorial or the training room.) */
-export const upgradesOn = (): boolean => DRAW.ink;
+/** Is the system on? Pixel look, and the Settings switch (Weapons: "Round upgrades & weapon crates"). */
+export const upgradesOn = (): boolean => DRAW.ink && settings.weaponUpgrades;
 
 /** Every track maxed: no pick is offered. */
 export const allMaxed = (l: Levels): boolean => TRACKS.every((t) => l[t.id] >= UPGRADE_MAX);
@@ -34,7 +35,7 @@ export interface UpgMods { power: number; focus: number; guard: number }
 const ONE: UpgMods = { power: 1, focus: 1, guard: 1 };
 /** The run's multipliers for the sim (every weapon alike), plus SWITCH UP while it burns. */
 export function upgMods(w: World): UpgMods {
-  if (!DRAW.ink) return ONE;
+  if (!upgradesOn()) return ONE;
   const l = w.runUpg, sw = w.switchUp > 0;
   if (!sw && l.power === 0 && l.focus === 0 && l.guard === 0) return ONE;
   return {

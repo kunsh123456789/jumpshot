@@ -11,6 +11,8 @@ export interface Settings {
   leftHanded: boolean;
   debug: boolean;
   reduceFlashes: boolean;
+  /** Pixel look: the per-round upgrade pick, mid-wave weapon crates and SWITCH UP (data/upgrades.ts, sim/crates.ts). */
+  weaponUpgrades: boolean;
   /** Rhythm Mode (true) or Classic Mode (false). */
   rhythmMode: boolean;
   /** Rhythm Mode input latency calibration (ms, + = inputs register late). */
@@ -73,6 +75,7 @@ export const settings: Settings = {
   leftHanded: false,
   debug: false,
   reduceFlashes: false,
+  weaponUpgrades: true,
   rhythmMode: true,
   rhythmOffset: 0,
   songId: 'neon',
