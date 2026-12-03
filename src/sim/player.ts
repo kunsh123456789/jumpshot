@@ -86,11 +86,6 @@ export class PlayerController {
     }
   }
 
-  /** An Air Finisher is on offer (the same test as the HUD's "↓ AIR FINISHER!" hint). */
-  private finisherReady(w: World): boolean {
-    return !w.player.grounded && w.combo.airJuggle >= CINE.airMinJuggle && !w.combo.airFinisherUsed;
-  }
-
   /**
    * Hook: spamming attacks means "get me out of here". This many swipes in a short window drop the
    * queued attacks (and the one playing) and rappel away from the nearest enemy instead.
@@ -303,8 +298,7 @@ export class PlayerController {
       if (d === 1 || d === 3) { g.swing(w, p, sx, false); return true; }
       if (d === 2) { g.swing(w, p, p.facing, true, GRAPPLE.hang); return true; }
       if ((d === 0 || d === 4) && !this.enemyToward(w, sx, 0)) { g.zipWall(w, p, sx); return true; }
-      // ↓ pounds, unless an Air Finisher is ready (the HUD is showing "↓ AIR FINISHER!"): then let go and finish.
-      if ((d === 5 || d === 6 || d === 7) && !this.finisherReady(w)) { g.pound(w, p, d === 6 ? 0 : sx); return true; }
+      if (d === 5 || d === 6 || d === 7) { g.pound(w, p, d === 6 ? 0 : sx); return true; }
       // any other attack: let go and strike with the air move
       g.drop(p);
       return null;
@@ -312,7 +306,7 @@ export class PlayerController {
     if (isTap) return null;
     const free = this.canAct(p, ['light', 'air', 'heavy'], false);
     if (!free) return null;
-    if (!p.grounded && (d === 5 || d === 6 || d === 7) && !this.finisherReady(w)) { g.pound(w, p, d === 6 ? 0 : sx); return true; }
+    if (!p.grounded && (d === 5 || d === 6 || d === 7)) { g.pound(w, p, d === 6 ? 0 : sx); return true; }
     if ((d === 1 || d === 3) && (!b.heavy || !p.grounded)) { g.swing(w, p, sx, false); return true; }
     if (d === 2 && !p.grounded && !this.enemyAbove(w)) { g.swing(w, p, p.facing, true, GRAPPLE.hang); return true; }
     if ((d === 0 || d === 4) && !this.enemyToward(w, sx, 0)) { g.zipWall(w, p, sx); return true; }

@@ -173,7 +173,8 @@ export class ArcadeHud {
       if (fx.rankSlam > 0.95 && fx.rankSlam !== this.lastSlam) this.restart(q(el, '[data-k=rank]'), 'slam');
       this.lastSlam = fx.rankSlam;
       this.set('rankF', c.rankFill().toFixed(2), (v) => { q(el, '.rankbar i').style.transform = `scaleX(${v})`; });
-      const fin = !p.grounded && c.airJuggle >= CINE.airMinJuggle && !c.airFinisherUsed;
+      // The hook's air ↓ is always the Rappel Pound, so it never offers the Air Finisher hint.
+      const fin = !p.grounded && c.airJuggle >= CINE.airMinJuggle && !c.airFinisherUsed && !w.weapon.passive?.grapple;
       this.set('fin', String(fin), (v) => { q(el, '.hint2').hidden = v !== 'true'; });
     }
     // ---- combo summary card ----

@@ -989,3 +989,6 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Hook rappel put back (player's call):** "the change to hook put it back. the hook is weakest weapon already."
   - Rappel-on-spam is back to 4 swipes in 36 sim frames, counted on `w.frame` as before. The frequent rappel acts as the hook's evasion, and the bot took about half the damage with it.
   - The Air Finisher fix stays: ↓ takes the finisher only when the HUD offers it and pounds otherwise, so it only adds to the hook.
+- **Hook air ↓ is always the Rappel Pound again (player's call):** "the hook down attack is not the rappel down thing anymore. it should be how it was before."
+  - The Air Finisher exception is removed.
+  - The HUD's "↓ AIR FINISHER!" hint is hidden while the hook is equipped, since ↓ never does a finisher with it.
