@@ -44,6 +44,8 @@ type GState = 'title' | 'tutorial' | 'training' | 'countdown' | 'playing' | 'bre
 /** Top-level game: owns world, renderer, input, UI and the state machine. */
 /** Seconds the breather waits for the upgrade pick before choosing for you (no soft-lock when away). */
 const UPGRADE_PICK_SEC = 15;
+/** The pick panel opens after the WAVE CLEAR banner (1.5 s) and takes its place. */
+const UPGRADE_PICK_SHOW_SEC = 1.4;
 
 export class Game {
   readonly time = new TimeControl();
@@ -252,6 +254,7 @@ export class Game {
   private startWave = 1;
   /** After a wave: the run's upgrade pick is open, and the breather waits for it (auto-pick after UPGRADE_PICK_SEC). */
   private pickPending = false;
+  private pickShown = false;
 
   private startFromTitle(): void {
     this.startWave = 1;
@@ -547,10 +550,8 @@ export class Game {
     this.setState('breather');
     this.menus.showSwap(this.world.weapon.id, (id) => this.equip(id, true));
     // Pixel look: pick one upgrade for ALL weapons (this run only). The breather waits for the choice.
-    if (upgradesOn() && !allMaxed(this.world.runUpg)) {
-      this.pickPending = true;
-      this.menus.showUpgradePick(this.world.runUpg, (t) => this.pickUpgrade(t));
-    }
+    // (The panel opens once the WAVE CLEAR banner has gone, in its place: see updateState.)
+    if (upgradesOn() && !allMaxed(this.world.runUpg)) { this.pickPending = true; this.pickShown = false; }
   }
 
   /** Apply the run's upgrade pick (every weapon shares it). */
@@ -737,6 +738,10 @@ export class Game {
         }
         break;
       case 'breather':
+        if (this.pickPending && !this.pickShown && this.stateTime >= UPGRADE_PICK_SHOW_SEC) {
+          this.pickShown = true;
+          this.menus.showUpgradePick(this.world.runUpg, (t) => this.pickUpgrade(t));
+        }
         if (this.pickPending && this.stateTime >= UPGRADE_PICK_SEC) this.pickUpgrade(autoPick(this.world.runUpg));
         if (!this.pickPending && this.stateTime >= WAVES_T.breatherSec - WAVES_T.countdownSec) this.beginCountdown();
         break;

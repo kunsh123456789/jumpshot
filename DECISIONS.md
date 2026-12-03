@@ -1000,7 +1000,7 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Per-round pick:** after each wave a panel offers POWER / FOCUS / GUARD.
   - The pick applies to every weapon for this run only; a new run starts at 0. Same per-level values and level-5 cap as before.
   - The breather waits for the pick, because 3 s is too short to choose. After 15 s it auto-picks the lowest track (POWER on ties), so nobody soft-locks when away.
-  - While the panel is open, the swap strip moves to the bottom of the screen so both fit.
+  - The panel opens 1.4 s after the wave clears, in the WAVE CLEAR banner's spot once it has gone. While it is open, the swap strip moves to the bottom of the screen so neither covers the hero.
   - Once all three tracks are maxed, the panel stops appearing.
 - **Mid-wave weapon crate:** once half a wave's enemies are down (waves of 4+), one crate drops about 230 units from the hero, toward the middle of the page.
   - It holds a random different weapon, waits 12 s and blinks for its last 3 s.

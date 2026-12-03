@@ -501,7 +501,7 @@ body.perf .sp.ready .bar::after { opacity: .8; }
 .ink .swap { top: 41%; }
 
 /* ---- Per-round upgrade pick (Pixel look): three cards where the swap strip sat; the strip drops to the bottom. ---- */
-.upick { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 96vw; top: 41%; display: flex; flex-direction: column; align-items: center; gap: var(--s2); animation: slamIn .3s var(--ease-slam) both; }
+.upick { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 96vw; top: 24%; display: flex; flex-direction: column; align-items: center; gap: var(--s2); animation: slamIn .3s var(--ease-slam) both; }
 .upick .lbl { font-size: var(--fs-s); color: var(--gold); background: var(--scrim); padding: var(--s1) var(--s3); transform: skewX(var(--skew)); }
 .up-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
 .up-card { display: grid; justify-items: center; gap: calc(var(--u) * 4px); min-width: calc(var(--u) * 150px); padding: var(--s2) var(--s3); background: var(--scrim); border: calc(var(--u) * 2px) solid var(--cyan); color: var(--white); font-family: var(--body); cursor: pointer; transform: skewX(var(--skew)); }
