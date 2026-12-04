@@ -730,18 +730,24 @@ const spScythe: CineScript = {
  * snowball forms high above, then drops straight down onto the hero's spot and bursts. Every enemy inside the
  * area under it is hit and launched (the caster is unhurt); enemies outside the area are left alone.
  */
-const SNOW = { form: 22, drop: 40, len: 92, high: 300, area: 330, areaPerTier: 40, dmg: 22, dmgPerTier: 6 };
+const SNOW = { form: 22, drop: 40, len: 92, high: 300, area: 330, areaPerTier: 40, dmg: 22, dmgPerTier: 6,
+  /** Height bonus (the player's ask: "more damage the higher it is"): +1 per 300 units of the hero's height, up to +1.5;
+   *  the ball also forms higher (by up to 250, so it stays mostly on the page). */
+  heightPer: 300, heightMaxBonus: 1.5, heightLift: 250 };
 const spSnowball: CineScript = {
   id: 'sp.snowball', name: 'AVALANCHE',
   len: () => SNOW.len,
   start: (c) => {
     const p = c.p, R = SNOW.area + c.tier * SNOW.areaPerTier;
     c.v.x0 = p.x; c.v.R = R;
+    const h = Math.max(0, G - p.y);
+    c.v.mult = 1 + Math.min(SNOW.heightMaxBonus, h / SNOW.heightPer);
+    c.v.high = SNOW.high + Math.min(SNOW.heightLift, h);
     // the area under the ball decides who is hit, not the trace targets
     const area = c.w.enemies.filter((e) => e.alive && !e.remove && Math.abs(e.x - p.x) <= R);
     c.group.length = 0; c.group.push(...area);
     grabAll(c);
-    c.vis.snow = { x: p.x, y: G - SNOW.high, r: 0, k: 0 };
+    c.vis.snow = { x: p.x, y: G - c.v.high, r: 0, k: 0 };
   },
   frame: (c) => {
     const p = c.p, f = c.f, v = c.vis, x0 = c.v.x0, R = c.v.R;
@@ -749,13 +755,13 @@ const spSnowball: CineScript = {
     for (const e of c.group) if (e.state === 'cine') { pose(e, 'hurtHeavy', 0); if (f < SNOW.drop) e.frozen = 2; }
     if (f < SNOW.drop - 6) hero(c, 'cine_charge', f % 6); else heroHit(c, 'cine_axeHit', SNOW.drop);
     if (f === 0) fx(c, 'whoosh', p.x, p.cy);
-    if (f === SNOW.form - 4) fx(c, 'stars', x0, G - SNOW.high, 0.6);
+    if (f === SNOW.form - 4) fx(c, 'stars', x0, G - c.v.high, 0.6);
     if (v.snow) {
       if (f < SNOW.form) { v.snow.r = tween(c, 0, SNOW.form, 0, r); v.snow.k = tween(c, 0, SNOW.form, 0, 0.35); }
       else {
         // falls with gravity: slow at the top, fast at the bottom
         const t = Math.min(1, (f - SNOW.form) / (SNOW.drop - SNOW.form));
-        v.snow.y = (G - SNOW.high) + (SNOW.high - r * 0.85) * t * t;
+        v.snow.y = (G - c.v.high) + (c.v.high - r * 0.85) * t * t;
         v.snow.k = 0.35 + 0.65 * t;
       }
     }
@@ -769,9 +775,10 @@ const spSnowball: CineScript = {
         const side = k % 2 ? 1 : -1, a = -Math.PI * (0.08 + 0.42 * ((k * 0.37) % 1)), sp = 520 + ((k * 131) % 9) * 95;
         v.shards.push(x0 + side * ((k * 23) % 90), G - 20 - ((k * 41) % 60), Math.cos(a) * sp * side, Math.sin(a) * sp, k, (k % 3 - 1) * 0.25, 10 + (k % 5) * 5);
       }
+      if (c.v.mult > 1.05) c.w.events.emit('text', { text: `HIGH DROP ×${c.v.mult.toFixed(1)}!`, x: x0, y: G - 260, color: '#2436e6', size: 30 });
       for (const e of c.group) {
         c.w.events.emit('shatter', { x: e.cx, y: e.cy });
-        strike(c, e, SNOW.dmg + c.tier * SNOW.dmgPerTier, { vx: (Math.sign(e.x - x0) || 1) * (600 + (R - Math.abs(e.x - x0))), vy: -1000, release: true, kind: 'launch', weight: 1.3 });
+        strike(c, e, (SNOW.dmg + c.tier * SNOW.dmgPerTier) * c.v.mult, { vx: (Math.sign(e.x - x0) || 1) * (600 + (R - Math.abs(e.x - x0))), vy: -1000, release: true, kind: 'launch', weight: 1.3 });
       }
     }
     if (v.impact && ++v.impact.t > 6) v.impact = null;

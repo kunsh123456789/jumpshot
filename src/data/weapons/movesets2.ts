@@ -121,15 +121,19 @@ const staff2: WeaponV2 = {
 add('laser', { id: 'lz2_pb', name: 'Point-Blank Blast', tags: ['light'], startup: 6, active: 3, recovery: 18, damage: 18, hitstun: 36, kbX: 1250, kbY: -380, knockdown: true, hitstop: 9, shake: 14, zoom: 0.5, poise: 3, hitbox: { x: 72, y: 92, r: 80 }, reach: 80, maxTargets: 4, dash: false, heat: 0.22, cancelInto: CANCEL.light, sound: 'heavy', weight: 1, afterimage: true, trail: tr('#ff2a1f', 18), fx: { crescent: true }, x2: { puff: 120 } }, 'shoot');
 add('laser', { id: 'lz2_muzzle', name: 'Muzzle Slam', tags: ['light', 'down'], startup: 5, active: 3, recovery: 18, damage: 15, hitstun: 40, kbX: 300, kbY: -820, hitstop: 8, shake: 11, hitbox: { x: 62, y: 60, r: 70 }, reach: 70, maxTargets: 3, dash: false, heat: 0.15, plant: { radius: 140, damage: 6, x: 40 }, cancelInto: CANCEL.light, sound: 'heavy', weight: 0.85, trail: tr('#ff2a1f', 14) }, 'slam');
 add('laser', { id: 'lz2_jump', name: 'Blast Jump', tags: ['light', 'rising'], startup: 5, active: 2, recovery: 14, damage: 7, hitstun: 26, kbX: 300, kbY: -420, hitbox: { x: -10, y: 20, r: 70 }, reach: 40, maxTargets: 4, dash: false, heat: 0.15, plant: { radius: 150, damage: 4, x: -20 }, cancelInto: ['air', 'dodge', 'special'], sound: 'launch', weight: 0.6, trail: tr('#ff2a1f', 12), x2: { self: { vx: 520, vy: -1100 } } }, 'shootDown');
+// Bouncer (the player's ask): shooting down in the air kicks you back up like a bounce pad, hit or miss,
+// so you can hop along on down-shots; heat limits the chain and the kick fades with height.
+variant('lz_spike', 'lz2_bounce', { name: 'Bouncer Beam', selfVY: -900, x2: { self: { vx: 0, vy: -980, free: true, ceiling: 620 } } });
+variant('lz_spikeH', 'lz2_bounceH', { name: 'Bouncer Barrage', selfVY: -980, x2: { self: { vx: 0, vy: -1080, free: true, ceiling: 620 } } });
 variant('lz_bolt', 'lz2_bolt', { x2: { close: { move: 'lz2_pb', range: 150 } } });
 variant('lz_blast', 'lz2_blast', { x2: { close: { move: 'lz2_muzzle', range: 140 } } });
 const laser2: WeaponV2 = {
   desc: 'Gunslinger: bolts at range; up close every shot is a POINT-BLANK face blast.',
   ground: { side: { light: 'lz2_bolt', heavy: 'lz_beam' }, upDiag: { light: 'lz2_jump', heavy: 'lz_riseH' }, up: { light: 'lz_sky', heavy: 'lz_skyH' }, downDiag: { light: 'lz_low', heavy: 'lz_lowH' }, down: { light: 'lz2_blast', heavy: 'lz_blastH' } },
-  air: { side: { light: 'lz_abolt', heavy: 'lz_abeam' }, upDiag: { light: 'lz_adiag', heavy: 'lz_adiag' }, up: { light: 'lz_asky', heavy: 'lz_asky' }, downDiag: { light: 'lz_spike', heavy: 'lz_spikeH' }, down: { light: 'lz_spike', heavy: 'lz_spikeH' } },
+  air: { side: { light: 'lz_abolt', heavy: 'lz_abeam' }, upDiag: { light: 'lz_adiag', heavy: 'lz_adiag' }, up: { light: 'lz_asky', heavy: 'lz_asky' }, downDiag: { light: 'lz_spike', heavy: 'lz_spikeH' }, down: { light: 'lz2_bounce', heavy: 'lz2_bounceH' } },
   dodge: { distance: Math.round(PLAYER.dodgeDistance * 1.3), frames: PLAYER.dodgeFrames, rope: false, kind: 'recoil' },
   passive: { vent: true },
-  tips: ['→ bolt · CLOSE UP: POINT-BLANK BLAST · heavy: charged beam', '↗ BLAST JUMP (rocket yourself up) · ↑ sky blast', '↓ ground blast · CLOSE UP: MUZZLE SLAM', 'Dodge = RECOIL DASH · overheating vents a steam burst'],
+  tips: ['→ bolt · CLOSE UP: POINT-BLANK BLAST · heavy: charged beam', '↗ BLAST JUMP (rocket yourself up) · ↑ sky blast', '↓ ground blast · CLOSE UP: MUZZLE SLAM · air ↓ BOUNCER: shoot down to bounce back up', 'Dodge = RECOIL DASH · overheating vents a steam burst'],
   anims: [],
 };
 

@@ -19,10 +19,15 @@ interface Buffered { ev: SwipeEvent; age: number; heavy: boolean; used: boolean 
  * Turns swipe intents into moves: input buffer, auto-targeting, attack
  * magnetism (dash/air-dash), cancel windows, strings, specials and dodge/parry.
  */
+/** Laser bouncer: down-shot kicks per jump (reset on landing), so it hops instead of hovering forever. */
+const BOUNCES_PER_JUMP = 3;
+
 export class PlayerController {
   private buf: Buffered[] = [];
   /** Frames of the latest swipes (hook: spamming attacks rappels away). */
   private spam: number[] = [];
+  /** Laser bouncer: down-shot kicks used since the hero last stood on the floor (max BOUNCES_PER_JUMP). */
+  private bounces = 0;
   private pool: Buffered[] = [];
   lastMove: MoveDef | null = null;
   lastMoveFrame = -999;
@@ -110,6 +115,7 @@ export class PlayerController {
 
   update(w: World): void {
     const p = w.player;
+    if (p.grounded) this.bounces = 0;
     if (p.critTimer > 0) { p.critTimer--; if (p.critTimer === 0 && p.telegraph < 0) p.telegraph = 0; }
     if (p.hitstop > 0) { p.hitstop--; return; }
     if (p.invuln > 0) p.invuln--;
@@ -349,7 +355,9 @@ export class PlayerController {
 
     let useAir = airborne;
     // Airborne but low, chasing a grounded target: drop into a ground move instead.
-    if (airborne && target && target.grounded && p.height < 140) useAir = false;
+    // ...except a bouncer (laser air ↓): shooting down in the air always bounces you, however low.
+    const bouncer = dc === 'down' && !!MOVES[w.weapon.air.down[heavy ? 'heavy' : 'light']]?.x2?.self?.ceiling;
+    if (airborne && target && target.grounded && p.height < 140 && !bouncer) useAir = false;
     if (!airborne && target && dc !== 'down') {
       const h = target.height;
       if (dc === 'up' ? h > 150 : h > PLAYER.airborneHeight) useAir = true;
@@ -569,7 +577,14 @@ export class PlayerController {
     }
 
     // A free self-launch (the pole vault) fires the frame after contact, past the kick's hit-stop.
-    if (m.x2?.self?.free && fr === S + 1) { p.vx = p.facing * m.x2.self.vx; p.vy = m.x2.self.vy; p.grounded = false; p.stall = 0; p.stallCount = 0; }
+    if (m.x2?.self?.free && fr === S + 1) {
+      const s = m.x2.self, fade = s.ceiling ? Math.max(0.25, 1 - p.height / s.ceiling) : 1;
+      // A bouncer kicks only BOUNCES_PER_JUMP times per jump; after that the shot still fires but you fall.
+      if (!s.ceiling || this.bounces < BOUNCES_PER_JUMP) {
+        if (s.ceiling) this.bounces++;
+        p.vx = p.facing * s.vx; p.vy = s.vy * fade; p.grounded = false; p.stall = 0; p.stallCount = 0;
+      }
+    }
     // Staff momentum spin (new moveset): keeps going while the attack is held; letting go flings.
     if (m.x2?.spin && fr >= S + m.x2.spin.min && fr < S + m.active && !w.attackHeld) {
       const t = p.target;

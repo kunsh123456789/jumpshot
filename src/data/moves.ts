@@ -150,7 +150,8 @@ export interface X2Spec {
   /** cosmetic smoke poof at the contact frame (the move still hits normally) */
   poof?: boolean;
   /** Self-launch at contact (blast jump, pole rocket, dragon uppercut carry). */
-  self?: { vx: number; vy: number; /** a real launch: no air stall at contact (the pole vault) */ free?: boolean };
+  self?: { vx: number; vy: number; /** a real launch: no air stall at contact (the pole vault) */ free?: boolean;
+    /** Height (world units) over which the kick fades to a quarter, so repeated kicks can't climb off the page (laser bouncer). */ ceiling?: number };
 }
 
 export interface BeamSpec { len: number; width: number; pierce: boolean; color: string; hits?: number; style?: 'laser' | 'whip' | 'lightning' | 'ice' | 'ink' | 'scythe' }

@@ -1035,3 +1035,13 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - +3% Special damage per level (+60% at 20), on top of its faster charging. It's applied to the Special cinematic's damage factor only (`kind === 'special'`), not to air or KO finishers, and stacks with POWER.
   - Measured with Ice Spear Avalanche: FOCUS 10 deals ×1.30.
   - The card reads "Special +X% faster · +Y% damage".
+
+## Laser Bouncer and Avalanche height bonus
+- **Laser air ↓ is a bouncer (player: "with laser if u shoot down it acts like a bouncer").** New moveset only, like the laser's other signature moves, so the Original moveset and Classic are unchanged.
+  - New moves: `lz2_bounce` / `lz2_bounceH` (Bouncer Beam / Bouncer Barrage). They're the Down Beam / Down Barrage plus a free upward kick (vy −980 / −1080) at the shot, hit or miss, so you hop on your own down-shots.
+  - The kick fades with height (`self.ceiling` 620: a quarter at most up there), so chained shots level off around 440 high, below the HUD.
+  - **3 bounces per jump,** reset on landing. Without the cap, heat cooled fast enough to hover forever, raining beams out of melee reach. After the 3rd, down-shots still fire but you fall.
+  - The low-altitude rule (airborne under 140 near a grounded target → ground move) doesn't apply to a bouncer: a down-swipe in the air always bounces.
+- **Avalanche hits harder the higher you cast it (player: "avalanche does more damage the higher it is").**
+  - Damage × (1 + height / 300), up to ×2.5. The ball also forms up to 250 units higher.
+  - A "HIGH DROP ×N!" pop shows the bonus. Measured: ×2.0 from 300 up.
