@@ -1030,3 +1030,4 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Who is hit:** the area, not the trace targets. Every enemy within 330 units of the hero (+40 per tier) takes 22 damage (+6 per tier, × the cinematic multiplier). They're launched away from the centre, harder the closer they stood. Enemies outside the area aren't touched. The caster is never hurt.
 - **Look:** a pen circle on paper with blue shading strokes. An early version had two small arcs for lumps, but they read as a smiling face, so they were removed. The ball starts below the Special name banner so it isn't covered.
 - **The Deep Freeze ice-chunk finisher is retired** (`iceFinisher` removed). It only ever played in the Pixel look, which now uses Avalanche. Its impact-frame and shard drawing are reused for the snowball's burst.
+- **Shipped as v50** (player: "ok add yea").
