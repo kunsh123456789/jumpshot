@@ -14,9 +14,11 @@ export interface TrackDef { id: TrackId; name: string; per: number; what: (lv: n
 /** 20 levels per track (the player's ask), so a long run keeps getting stronger: all three max out after 60 waves.
  *  Per-level steps are smaller than the old 5-level ones so the tops stay sane (GUARD at 20 is -40%, never immune). */
 export const UPGRADE_MAX = 20;
+/** FOCUS also hardens the Special itself (the player's ask): +3% Special damage per level (+60% at 20). */
+export const FOCUS_SPECIAL_DMG = 0.03;
 export const TRACKS: TrackDef[] = [
   { id: 'power', name: 'POWER', per: 0.03, what: (lv) => `+${lv * 3}% damage` },
-  { id: 'focus', name: 'FOCUS', per: 0.05, what: (lv) => `Special fills +${lv * 5}% faster` },
+  { id: 'focus', name: 'FOCUS', per: 0.05, what: (lv) => `Special +${lv * 5}% faster · +${Math.round(lv * FOCUS_SPECIAL_DMG * 100)}% damage` },
   { id: 'guard', name: 'GUARD', per: 0.02, what: (lv) => `-${lv * 2}% damage taken` },
 ];
 /** SWITCH UP: the boost for changing weapons mid-run (frames are counted only while enemies are alive). */
@@ -33,8 +35,8 @@ export const allMaxed = (l: Levels): boolean => TRACKS.every((t) => l[t.id] >= U
 /** The auto-pick when the player leaves the choice: the lowest track (POWER first on ties). */
 export const autoPick = (l: Levels): TrackId => TRACKS.filter((t) => l[t.id] < UPGRADE_MAX).sort((a, b) => l[a.id] - l[b.id])[0]?.id ?? 'power';
 
-export interface UpgMods { power: number; focus: number; guard: number }
-const ONE: UpgMods = { power: 1, focus: 1, guard: 1 };
+export interface UpgMods { power: number; focus: number; guard: number; special: number }
+const ONE: UpgMods = { power: 1, focus: 1, guard: 1, special: 1 };
 /** The run's multipliers for the sim (every weapon alike), plus SWITCH UP while it burns. */
 export function upgMods(w: World): UpgMods {
   if (!upgradesOn()) return ONE;
@@ -44,6 +46,7 @@ export function upgMods(w: World): UpgMods {
     power: (1 + l.power * TRACKS[0].per) * (sw ? 1 + SWITCH_UP.power : 1),
     focus: (1 + l.focus * TRACKS[1].per) * (sw ? 1 + SWITCH_UP.focus : 1),
     guard: 1 - l.guard * TRACKS[2].per,
+    special: 1 + l.focus * FOCUS_SPECIAL_DMG,
   };
 }
 

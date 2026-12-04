@@ -1031,3 +1031,7 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Look:** a pen circle on paper with blue shading strokes. An early version had two small arcs for lumps, but they read as a smiling face, so they were removed. The ball starts below the Special name banner so it isn't covered.
 - **The Deep Freeze ice-chunk finisher is retired** (`iceFinisher` removed). It only ever played in the Pixel look, which now uses Avalanche. Its impact-frame and shard drawing are reused for the snowball's burst.
 - **Shipped as v50** (player: "ok add yea").
+- **FOCUS also raises Special damage (player: "upgrading focus upgrades the damage of the special").**
+  - +3% Special damage per level (+60% at 20), on top of its faster charging. It's applied to the Special cinematic's damage factor only (`kind === 'special'`), not to air or KO finishers, and stacks with POWER.
+  - Measured with Ice Spear Avalanche: FOCUS 10 deals ×1.30.
+  - The card reads "Special +X% faster · +Y% damage".
