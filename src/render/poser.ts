@@ -1,4 +1,5 @@
 import { clamp } from '../core/math';
+import { INK_MOVE_ANIM, inkAnimOn } from '../data/anims/pixelSet';
 import { Ch, shortDelta } from './rig';
 import type { Fighter } from '../sim/fighter';
 import type { Animator } from './animator';
@@ -60,7 +61,7 @@ export function poseFighter(f: Fighter, _time: number): void {
   // ---------------- Player attacks ----------------
   if (f.team === 'player' && f.state === 'move' && f.move) {
     const m = f.move;
-    const def = ANIMS[m.anim ?? m.id] ?? ANIMS.jab1;
+    const def = ANIMS[(inkAnimOn() && INK_MOVE_ANIM[m.id]) || (m.anim ?? m.id)] ?? ANIMS.jab1;
     const restart = a.moveSerial !== f.moveSerial;
     if (restart) a.moveSerial = f.moveSerial;
     // Rhythm Mode snapping re-times the startup; play the authored anticipation stretched/compressed over it.
@@ -157,7 +158,7 @@ export function poseFighter(f: Fighter, _time: number): void {
     }
     case 'swing': case 'cling': {
       // Grappling hook: the drawing by phase; the whole body turns to line the arms up with the rope.
-      const def = f.grapPose === 3 ? ANIMS.grapCling : f.grapPose === 2 ? ANIMS.grapZip : f.grapPose === 1 ? ANIMS.grapSwing : ANIMS.grapHang;
+      const def = f.grapPose === 4 ? (inkAnimOn() ? ANIMS.ink_pound : ANIMS.grapZip) : f.grapPose === 3 ? ANIMS.grapCling : f.grapPose === 2 ? ANIMS.grapZip : f.grapPose === 1 ? ANIMS.grapSwing : ANIMS.grapHang;
       a.run(def, rate, 2);
       a.spinAdd = f.grapSpin * (f.facing < 0 ? -1 : 1);
       return;
@@ -181,16 +182,19 @@ export function poseFighter(f: Fighter, _time: number): void {
     case 'taunt': a.run(getAnim(kind, 'taunt'), rate, 4); return;
     case 'walk':
       if (newCue && f.cue === 'draw') { a.run(ANIMS.weaponSwap, rate, 1, true); return; }
+      if (newCue && inkAnimOn() && (f.cue === 'catch' || f.cue === 'powerUp')) { a.run(ANIMS[f.cue === 'catch' ? 'ink_catch' : 'ink_powerUp'], rate, 1, true); return; }
+      if (a.playing('ink_catch') || a.playing('ink_powerUp')) { a.run(a.cur!, rate); return; }
       locomotion(f, a, rate, true); if (f.team === 'player') grip(f, a, 'run'); return;
     case 'idle': default: {
       if (newCue && f.cue === 'parry') { a.run(f.team === 'player' ? ANIMS.parryFlash : ANIMS.parry, rate, 1, true); return; }
       if (newCue && f.cue === 'draw') { a.run(ANIMS.weaponSwap, rate, 1, true); return; }
+      if (newCue && inkAnimOn() && (f.cue === 'catch' || f.cue === 'powerUp')) { a.run(ANIMS[f.cue === 'catch' ? 'ink_catch' : 'ink_powerUp'], rate, 1, true); return; }
       if (newCue && f.cue === 'victory') { a.run(ANIMS[WEAPON_VICTORY[f.weapon] ?? 'victory_pump'] ?? ANIMS.idle, rate, 2, true); return; }
       if (newCue && f.cue === 'entrance') { a.run(ANIMS.entrance, rate, 1, true); return; }
       if (newCue && f.cue === 'hardLand') { a.run(ANIMS.jumpHardLand, rate, 1, true); grip(f, a, 'land'); return; }
       // one-shots that finish even though the sim is already idle
       if (a.playing('parry') || a.playing('parryFlash') || a.playing('land') || a.playing('jumpLand') || a.playing('jumpHardLand') || a.playing('runStop')
-        || a.playing('drawWeapon') || a.playing('weaponSwap') || a.playing('entrance') || (a.cur && a.cur.id.startsWith('victory_') && a.playing(a.cur.id))) {
+        || a.playing('drawWeapon') || a.playing('weaponSwap') || a.playing('entrance') || a.playing('ink_catch') || a.playing('ink_powerUp') || (a.cur && a.cur.id.startsWith('victory_') && a.playing(a.cur.id))) {
         a.run(a.cur!, rate);
         if (a.cur!.id === 'jumpLand' || a.cur!.id === 'jumpHardLand') grip(f, a, 'land');
         return;

@@ -1,6 +1,6 @@
 import type { WeaponV2 } from './types';
 import { addMove, CANCEL, MOVES, type MoveDef, type MoveInput } from '../moves';
-import { tplAnim } from './author';
+import { AIRP, strikeAnim, tplAnim } from './author';
 import { PLAYER } from '../tuning';
 import { drawn, type AnimDef } from '../anims/types';
 
@@ -123,8 +123,22 @@ add('laser', { id: 'lz2_muzzle', name: 'Muzzle Slam', tags: ['light', 'down'], s
 add('laser', { id: 'lz2_jump', name: 'Blast Jump', tags: ['light', 'rising'], startup: 5, active: 2, recovery: 14, damage: 7, hitstun: 26, kbX: 300, kbY: -420, hitbox: { x: -10, y: 20, r: 70 }, reach: 40, maxTargets: 4, dash: false, heat: 0.15, plant: { radius: 150, damage: 4, x: -20 }, cancelInto: ['air', 'dodge', 'special'], sound: 'launch', weight: 0.6, trail: tr('#ff2a1f', 12), x2: { self: { vx: 520, vy: -1100 } } }, 'shootDown');
 // Bouncer (the player's ask): shooting down in the air kicks you back up like a bounce pad, hit or miss,
 // so you can hop along on down-shots; heat limits the chain and the kick fades with height.
-variant('lz_spike', 'lz2_bounce', { name: 'Bouncer Beam', selfVY: -900, x2: { self: { vx: 0, vy: -980, free: true, ceiling: 620 } } });
-variant('lz_spikeH', 'lz2_bounceH', { name: 'Bouncer Barrage', selfVY: -980, x2: { self: { vx: 0, vy: -1080, free: true, ceiling: 620 } } });
+// Straight down (no aim cone: the shot and the bounce line up), barely any hit-stop (no freeze mid-launch),
+// and a quick 3-frame wind-up so the kick comes right away.
+variant('lz_spike', 'lz2_bounce', { name: 'Bouncer Beam', startup: 3, aimCone: 0, hitstop: 2, shake: 8, zoom: 0, selfVY: -900, x2: { self: { vx: 0, vy: -980, free: true, ceiling: 620 } } });
+variant('lz_spikeH', 'lz2_bounceH', { name: 'Bouncer Barrage', startup: 4, aimCone: 0, hitstop: 3, shake: 10, zoom: 0, selfVY: -980, x2: { self: { vx: 0, vy: -1080, free: true, ceiling: 620 } } });
+/** Pixel look drawings for the bouncer (data/anims/pixelSet.ts INK_MOVE_ANIM): curl up with the blaster pointed
+ *  straight down between the feet, the recoil compresses the body, then it stretches out rising, legs trailing. */
+const bounceDrawings = (heavy: boolean) => ({
+  base: 'air' as const, strike: 'arm' as const, smear: ['handA' as const],
+  antic: [{ lean: 0.35, head: -0.45, aU: 0.3, aL: 0.4, bU: -0.45, bL: 0.9, laU: 1.5, laL: -2.3, lbU: 1.2, lbL: -2.1, stretch: 0.95 }],
+  hit: { rootY: 6, lean: 0.12, head: -0.55, aU: 0.0, aL: 0.0, bU: 0.05, bL: 0.2, laU: 1.75, laL: -2.45, lbU: 1.45, lbL: -2.3, stretch: heavy ? 0.86 : 0.9 },
+  follow: [
+    { lean: -0.12, head: 0.12, aU: 0.3, aL: 0.15, bU: 2.4, bL: 0.4, laU: 0.15, laL: -0.25, lbU: -0.2, lbL: -0.35, stretch: 1.12 },
+    { ...AIRP, aU: 0.75, aL: 0.3 },
+  ],
+});
+(anims.laser ??= []).push(strikeAnim('ink_lzBounce', MOVES.lz2_bounce, bounceDrawings(false)), strikeAnim('ink_lzBounceH', MOVES.lz2_bounceH, bounceDrawings(true)));
 variant('lz_bolt', 'lz2_bolt', { x2: { close: { move: 'lz2_pb', range: 150 } } });
 variant('lz_blast', 'lz2_blast', { x2: { close: { move: 'lz2_muzzle', range: 140 } } });
 const laser2: WeaponV2 = {

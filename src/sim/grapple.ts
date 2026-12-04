@@ -222,7 +222,7 @@ export class Grapple {
       this.spin = this.phase === 'zip' ? clamp(a, -1.2, 1.2) * 0.55 : this.phase === 'pound' ? 0 : a;
     }
     for (const m of this.marks) m.t--;
-    p.grapPose = this.phase === 'cling' ? 3 : this.phase === 'zip' || this.phase === 'pound' ? 2 : Math.hypot(this.vx, this.vy) > 480 ? 1 : 0;
+    p.grapPose = this.phase === 'cling' ? 3 : this.phase === 'pound' ? 4 : this.phase === 'zip' ? 2 : Math.hypot(this.vx, this.vy) > 480 ? 1 : 0;
     p.grapSpin = this.spin;
     if (this.phase !== 'cling') this.kicks(w, p);
   }

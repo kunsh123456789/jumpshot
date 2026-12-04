@@ -1045,3 +1045,18 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Avalanche hits harder the higher you cast it (player: "avalanche does more damage the higher it is").**
   - Damage × (1 + height / 300), up to ×2.5. The ball also forms up to 250 units higher.
   - A "HIGH DROP ×N!" pop shows the bonus. Measured: ×2.0 from 300 up.
+
+## Bouncer fix and an animation pass for the new features
+- **The laser Bouncer looked buggy** (player: "the lazer jumping looks very buggy"). Four causes:
+  - The beam auto-aimed diagonally at the nearest enemy while the hero went straight up.
+  - The shot's hit-stop froze the hero mid-launch.
+  - A 6-frame startup made the hero hang before every kick.
+  - Its drawing (`ink_lzBounce`) was silently dropped, because movesets2 rebuilds each weapon's anim list at the end, so it fell back to the generic `jab1` punch (arm thrust sideways).
+  - Fixes: `aimCone: 0` (straight down), hit-stop 2/3, startup 3/4, no zoom; the drawings are pushed into the per-weapon anim list.
+- **New drawings for the new features** (player: "give all new things that don't have an animation a new animation"). Pixel look only (the player's rule): the poser uses them only when `inkAnimOn()` (ink look + hand-drawn stepping), so neon and the interpolated style keep the drawings they had.
+  - Laser Bouncer (`ink_lzBounce` / `ink_lzBounceH`): curled up, blaster pointed straight down between the feet; the recoil compresses the body, then it stretches up rising with legs trailing.
+  - Hook Rappel Pound (`ink_pound`, grapple pose 4): a feet-first dive down the rope, rope arm straight up, legs locked. It used the wall-zip drawing before.
+  - Crate pickup (`ink_catch`, cue `catch`): crouch to snatch the weapon off the floor, hold it up overhead, settle.
+  - Upgrade picked (`ink_powerUp`, cue `powerUp`): crouch and gather, then spring up tall with both fists overhead. The first try was a side-on flex that barely differed from the stance.
+  - Avalanche (`ink_skyRaise` → `ink_spearSlam`): the spear held straight up to the sky while the ball forms, then swung down to the floor as it lands. It used a generic charge and a leg axe-kick before.
+- Skipped on purpose: SWITCH UP and breather swaps already play the weapon-swap draw, and wave clears play the per-weapon victory.

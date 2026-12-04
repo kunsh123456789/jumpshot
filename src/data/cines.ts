@@ -1,5 +1,6 @@
 import { ANIMS } from './anims';
 import './anims/cineSet';
+import './anims/pixelSet';
 import { WORLD } from './tuning';
 import { isBoss } from './enemies';
 import { CINE } from './tuning';
@@ -753,7 +754,7 @@ const spSnowball: CineScript = {
     const p = c.p, f = c.f, v = c.vis, x0 = c.v.x0, R = c.v.R;
     const r = 120 + c.tier * 12;
     for (const e of c.group) if (e.state === 'cine') { pose(e, 'hurtHeavy', 0); if (f < SNOW.drop) e.frozen = 2; }
-    if (f < SNOW.drop - 6) hero(c, 'cine_charge', f % 6); else heroHit(c, 'cine_axeHit', SNOW.drop);
+    if (f < SNOW.drop - 3) heroLoop(c, 'ink_skyRaise', 0); else heroHit(c, 'ink_spearSlam', SNOW.drop);
     if (f === 0) fx(c, 'whoosh', p.x, p.cy);
     if (f === SNOW.form - 4) fx(c, 'stars', x0, G - c.v.high, 0.6);
     if (v.snow) {

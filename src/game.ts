@@ -563,6 +563,7 @@ export class Game {
     const def = TRACKS.find((x) => x.id === t)!;
     const p = this.world.player;
     this.world.events.emit('text', { text: `${def.name} LV ${this.world.runUpg[t]}!`, x: p.x, y: p.y - 230, color: '#2436e6', size: 26 });
+    p.cue = 'powerUp'; p.cueSerial++;
     audio.ui('clear');
   }
 
@@ -621,7 +622,7 @@ export class Game {
   step(): void {
     this.inputs.length = 0;
     const crate = this.world.crates.pending;
-    if (crate) { this.world.crates.pending = null; this.equip(crate, true); }
+    if (crate) { this.world.crates.pending = null; this.equip(crate, true); const hp = this.world.player; hp.cue = 'catch'; hp.cueSerial++; }
     const nowMs = performance.now();
     this.keyboard.poll(nowMs);
     this.pad.pollHold(nowMs);
