@@ -1060,3 +1060,4 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - Upgrade picked (`ink_powerUp`, cue `powerUp`): crouch and gather, then spring up tall with both fists overhead. The first try was a side-on flex that barely differed from the stance.
   - Avalanche (`ink_skyRaise` → `ink_spearSlam`): the spear held straight up to the sky while the ball forms, then swung down to the floor as it lands. It used a generic charge and a leg axe-kick before.
 - Skipped on purpose: SWITCH UP and breather swaps already play the weapon-swap draw, and wave clears play the per-weapon victory.
+- **Shipped as v53** (player: "OK ship").
