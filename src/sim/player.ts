@@ -19,8 +19,9 @@ interface Buffered { ev: SwipeEvent; age: number; heavy: boolean; used: boolean 
  * Turns swipe intents into moves: input buffer, auto-targeting, attack
  * magnetism (dash/air-dash), cancel windows, strings, specials and dodge/parry.
  */
-/** Laser bouncer: down-shot kicks per jump (reset on landing), so it hops instead of hovering forever. */
-const BOUNCES_PER_JUMP = 3;
+/** Laser bouncer: down-shot kicks per jump (reset on landing). Unlimited (the player's call: bounce forever);
+ *  the kick still fades with height, so chained shots hover instead of climbing off the page. */
+const BOUNCES_PER_JUMP = Infinity;
 
 export class PlayerController {
   private buf: Buffered[] = [];

@@ -125,8 +125,8 @@ add('laser', { id: 'lz2_jump', name: 'Blast Jump', tags: ['light', 'rising'], st
 // so you can hop along on down-shots; heat limits the chain and the kick fades with height.
 // Auto-aims down at enemies below like the Down Beam (player's call), barely any hit-stop (no freeze mid-launch),
 // and a quick 3-frame wind-up so the kick comes right away.
-variant('lz_spike', 'lz2_bounce', { name: 'Bouncer Beam', startup: 3, hitstop: 2, shake: 8, zoom: 0, selfVY: -900, x2: { self: { vx: 0, vy: -980, free: true, ceiling: 620 } } });
-variant('lz_spikeH', 'lz2_bounceH', { name: 'Bouncer Barrage', startup: 4, hitstop: 3, shake: 10, zoom: 0, selfVY: -980, x2: { self: { vx: 0, vy: -1080, free: true, ceiling: 620 } } });
+variant('lz_spike', 'lz2_bounce', { name: 'Bouncer Beam', startup: 3, heat: 0.06, hitstop: 2, shake: 8, zoom: 0, selfVY: -900, x2: { self: { vx: 0, vy: -980, free: true, ceiling: 620 } } });
+variant('lz_spikeH', 'lz2_bounceH', { name: 'Bouncer Barrage', startup: 4, heat: 0.12, hitstop: 3, shake: 10, zoom: 0, selfVY: -980, x2: { self: { vx: 0, vy: -1080, free: true, ceiling: 620 } } });
 /** Pixel look drawings for the bouncer (data/anims/pixelSet.ts INK_MOVE_ANIM): curl up with the blaster pointed
  *  straight down between the feet, the recoil compresses the body, then it stretches out rising, legs trailing. */
 const bounceDrawings = (heavy: boolean) => ({

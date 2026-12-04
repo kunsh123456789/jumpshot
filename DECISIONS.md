@@ -1062,3 +1062,8 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - Skipped on purpose: SWITCH UP and breather swaps already play the weapon-swap draw, and wave clears play the per-weapon victory.
 - **Shipped as v53** (player: "OK ship").
 - **Bouncer auto-aims again (player: "the down lazer should still auto target").** The `aimCone: 0` override is removed, so the shot locks onto enemies below like the Down Beam (55° cone). The bounce still goes straight up, and the no-freeze and quick-kick fixes stay. Tested: it hits an enemy 150 units to the side and still bounces (136 → 279).
+- **Bounce forever (player: "can i not bounce in the air with it forever?").**
+  - The 3-per-jump cap is gone (`BOUNCES_PER_JUMP = Infinity`).
+  - The bounce shots now cost less heat (light 0.06, heavy 0.12, was 0.18 / 0.40), because 11 in a row used to overheat the gun and drop you. With the laser's 0.55/s cooling, steady bouncing never overheats.
+  - The kick still fades with height, so you hover around 390–410 instead of climbing off the page.
+  - Tested: 24 chained bounces. Mid-chain, once a juggle is long enough, ↓ triggers the laser's Air Finisher as usual (the HUD offers it), and bouncing resumes right after.
