@@ -52,4 +52,4 @@ export const inkSpearSlam: AnimDef = drawn({ id: 'ink_spearSlam', strike: 'arm',
 registerAnims([inkPound, inkCatch, inkPowerUp, inkSkyRaise, inkSpearSlam], 'pixelSet');
 
 /** Moves whose drawing is replaced in the Pixel look (move id -> anim id). The bouncer's are in movesets2.ts. */
-export const INK_MOVE_ANIM: Record<string, string> = { lz2_bounce: 'ink_lzBounce', lz2_bounceH: 'ink_lzBounceH' };
+export const INK_MOVE_ANIM: Record<string, string> = { lz2_bounce: 'ink_lzBounce', lz2_bounceH: 'ink_lzBounceH', lz2_bounceD: 'ink_lzBounceD', lz2_bounceDH: 'ink_lzBounceDH' };

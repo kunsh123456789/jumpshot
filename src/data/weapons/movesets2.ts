@@ -127,27 +127,32 @@ add('laser', { id: 'lz2_jump', name: 'Blast Jump', tags: ['light', 'rising'], st
 // and a quick 3-frame wind-up so the kick comes right away.
 variant('lz_spike', 'lz2_bounce', { name: 'Bouncer Beam', startup: 3, heat: 0.06, hitstop: 2, shake: 8, zoom: 0, selfVY: -900, x2: { self: { vx: 0, vy: -980, free: true, ceiling: 620 } } });
 variant('lz_spikeH', 'lz2_bounceH', { name: 'Bouncer Barrage', startup: 4, heat: 0.12, hitstop: 3, shake: 10, zoom: 0, selfVY: -980, x2: { self: { vx: 0, vy: -1080, free: true, ceiling: 620 } } });
+// Diagonal bouncers (the player's ask): a ↘/↙ down-shot also bounces, pushing you up and BACK, away from the shot.
+variant('lz_spike', 'lz2_bounceD', { name: 'Bouncer Kickback', startup: 3, heat: 0.06, hitstop: 2, shake: 8, zoom: 0, selfVY: -820, x2: { self: { vx: -560, vy: -860, free: true, ceiling: 620 } } });
+variant('lz_spikeH', 'lz2_bounceDH', { name: 'Bouncer Kickback Barrage', startup: 4, heat: 0.12, hitstop: 3, shake: 10, zoom: 0, selfVY: -900, x2: { self: { vx: -640, vy: -940, free: true, ceiling: 620 } } });
 /** Pixel look drawings for the bouncer (data/anims/pixelSet.ts INK_MOVE_ANIM): curl up with the blaster pointed
  *  straight down between the feet, the recoil compresses the body, then it stretches out rising, legs trailing. */
-const bounceDrawings = (heavy: boolean) => ({
+const bounceDrawings = (heavy: boolean, diag = false) => ({
   base: 'air' as const, strike: 'arm' as const, smear: ['handA' as const],
-  antic: [{ lean: 0.35, head: -0.45, aU: 0.3, aL: 0.4, bU: -0.45, bL: 0.9, laU: 1.5, laL: -2.3, lbU: 1.2, lbL: -2.1, stretch: 0.95 }],
-  hit: { rootY: 6, lean: 0.12, head: -0.55, aU: 0.0, aL: 0.0, bU: 0.05, bL: 0.2, laU: 1.75, laL: -2.45, lbU: 1.45, lbL: -2.3, stretch: heavy ? 0.86 : 0.9 },
+  // diagonal: the blaster points down-forward and the body is already leaning back into the kickback
+  antic: [{ lean: diag ? -0.05 : 0.35, head: -0.45, aU: diag ? 0.8 : 0.3, aL: 0.4, bU: -0.45, bL: 0.9, laU: 1.5, laL: -2.3, lbU: 1.2, lbL: -2.1, stretch: 0.95 }],
+  hit: { rootY: 6, lean: diag ? -0.3 : 0.12, head: -0.5, aU: diag ? 0.75 : 0.0, aL: 0.0, bU: diag ? 0.8 : 0.05, bL: 0.2, laU: 1.75, laL: -2.45, lbU: 1.45, lbL: -2.3, stretch: heavy ? 0.86 : 0.9 },
   follow: [
-    { lean: -0.12, head: 0.12, aU: 0.3, aL: 0.15, bU: 2.4, bL: 0.4, laU: 0.15, laL: -0.25, lbU: -0.2, lbL: -0.35, stretch: 1.12 },
+    { lean: diag ? -0.45 : -0.12, head: 0.12, aU: diag ? 0.9 : 0.3, aL: 0.15, bU: 2.4, bL: 0.4, laU: diag ? 0.6 : 0.15, laL: -0.25, lbU: diag ? 0.3 : -0.2, lbL: -0.35, stretch: 1.12 },
     { ...AIRP, aU: 0.75, aL: 0.3 },
   ],
 });
-(anims.laser ??= []).push(strikeAnim('ink_lzBounce', MOVES.lz2_bounce, bounceDrawings(false)), strikeAnim('ink_lzBounceH', MOVES.lz2_bounceH, bounceDrawings(true)));
+(anims.laser ??= []).push(strikeAnim('ink_lzBounce', MOVES.lz2_bounce, bounceDrawings(false)), strikeAnim('ink_lzBounceH', MOVES.lz2_bounceH, bounceDrawings(true)),
+  strikeAnim('ink_lzBounceD', MOVES.lz2_bounceD, bounceDrawings(false, true)), strikeAnim('ink_lzBounceDH', MOVES.lz2_bounceDH, bounceDrawings(true, true)));
 variant('lz_bolt', 'lz2_bolt', { x2: { close: { move: 'lz2_pb', range: 150 } } });
 variant('lz_blast', 'lz2_blast', { x2: { close: { move: 'lz2_muzzle', range: 140 } } });
 const laser2: WeaponV2 = {
   desc: 'Gunslinger: bolts at range; up close every shot is a POINT-BLANK face blast.',
   ground: { side: { light: 'lz2_bolt', heavy: 'lz_beam' }, upDiag: { light: 'lz2_jump', heavy: 'lz_riseH' }, up: { light: 'lz_sky', heavy: 'lz_skyH' }, downDiag: { light: 'lz_low', heavy: 'lz_lowH' }, down: { light: 'lz2_blast', heavy: 'lz_blastH' } },
-  air: { side: { light: 'lz_abolt', heavy: 'lz_abeam' }, upDiag: { light: 'lz_adiag', heavy: 'lz_adiag' }, up: { light: 'lz_asky', heavy: 'lz_asky' }, downDiag: { light: 'lz_spike', heavy: 'lz_spikeH' }, down: { light: 'lz2_bounce', heavy: 'lz2_bounceH' } },
+  air: { side: { light: 'lz_abolt', heavy: 'lz_abeam' }, upDiag: { light: 'lz_adiag', heavy: 'lz_adiag' }, up: { light: 'lz_asky', heavy: 'lz_asky' }, downDiag: { light: 'lz2_bounceD', heavy: 'lz2_bounceDH' }, down: { light: 'lz2_bounce', heavy: 'lz2_bounceH' } },
   dodge: { distance: Math.round(PLAYER.dodgeDistance * 1.3), frames: PLAYER.dodgeFrames, rope: false, kind: 'recoil' },
   passive: { vent: true },
-  tips: ['→ bolt · CLOSE UP: POINT-BLANK BLAST · heavy: charged beam', '↗ BLAST JUMP (rocket yourself up) · ↑ sky blast', '↓ ground blast · CLOSE UP: MUZZLE SLAM · air ↓ BOUNCER: shoot down to bounce back up', 'Dodge = RECOIL DASH · overheating vents a steam burst'],
+  tips: ['→ bolt · CLOSE UP: POINT-BLANK BLAST · heavy: charged beam', '↗ BLAST JUMP (rocket yourself up) · ↑ sky blast', '↓ ground blast · CLOSE UP: MUZZLE SLAM · air ↓ BOUNCER: shoot down to bounce back up · air ↘ shoots down-forward and kicks you up and back', 'Dodge = RECOIL DASH · overheating vents a steam burst'],
   anims: [],
 };
 

@@ -1067,3 +1067,8 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - The bounce shots now cost less heat (light 0.06, heavy 0.12, was 0.18 / 0.40), because 11 in a row used to overheat the gun and drop you. With the laser's 0.55/s cooling, steady bouncing never overheats.
   - The kick still fades with height, so you hover around 390–410 instead of climbing off the page.
   - Tested: 24 chained bounces. Mid-chain, once a juggle is long enough, ↓ triggers the laser's Air Finisher as usual (the HUD offers it), and bouncing resumes right after.
+- **Diagonal bouncers (player: "do the bounce for the side diagonal down blasts as well and they propel in the opposite direction").**
+  - Air ↘/↙ is now `lz2_bounceD` / `lz2_bounceDH` (Bouncer Kickback): the down-forward shot, still auto-aimed, plus a free kick up and BACK (vx −560 / −640 against the facing, vy −860 / −940).
+  - Same rules as the straight bouncer: cheap heat (0.06 / 0.12), unlimited, fades with height, ignores the low-altitude ground-move swap.
+  - Pixel drawings `ink_lzBounceD` / `ink_lzBounceDH`: blaster pointed down-forward, body leaning back into the kickback.
+  - Tested: ↘ moves the hero about 140 left and up per shot, ↙ mirrors it.

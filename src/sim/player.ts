@@ -357,7 +357,7 @@ export class PlayerController {
     let useAir = airborne;
     // Airborne but low, chasing a grounded target: drop into a ground move instead.
     // ...except a bouncer (laser air ↓): shooting down in the air always bounces you, however low.
-    const bouncer = dc === 'down' && !!MOVES[w.weapon.air.down[heavy ? 'heavy' : 'light']]?.x2?.self?.ceiling;
+    const bouncer = (dc === 'down' || dc === 'downDiag') && !!MOVES[w.weapon.air[dc][heavy ? 'heavy' : 'light']]?.x2?.self?.ceiling;
     if (airborne && target && target.grounded && p.height < 140 && !bouncer) useAir = false;
     if (!airborne && target && dc !== 'down') {
       const h = target.height;
