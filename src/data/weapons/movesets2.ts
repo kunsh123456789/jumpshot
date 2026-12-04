@@ -123,10 +123,10 @@ add('laser', { id: 'lz2_muzzle', name: 'Muzzle Slam', tags: ['light', 'down'], s
 add('laser', { id: 'lz2_jump', name: 'Blast Jump', tags: ['light', 'rising'], startup: 5, active: 2, recovery: 14, damage: 7, hitstun: 26, kbX: 300, kbY: -420, hitbox: { x: -10, y: 20, r: 70 }, reach: 40, maxTargets: 4, dash: false, heat: 0.15, plant: { radius: 150, damage: 4, x: -20 }, cancelInto: ['air', 'dodge', 'special'], sound: 'launch', weight: 0.6, trail: tr('#ff2a1f', 12), x2: { self: { vx: 520, vy: -1100 } } }, 'shootDown');
 // Bouncer (the player's ask): shooting down in the air kicks you back up like a bounce pad, hit or miss,
 // so you can hop along on down-shots; heat limits the chain and the kick fades with height.
-// Straight down (no aim cone: the shot and the bounce line up), barely any hit-stop (no freeze mid-launch),
+// Auto-aims down at enemies below like the Down Beam (player's call), barely any hit-stop (no freeze mid-launch),
 // and a quick 3-frame wind-up so the kick comes right away.
-variant('lz_spike', 'lz2_bounce', { name: 'Bouncer Beam', startup: 3, aimCone: 0, hitstop: 2, shake: 8, zoom: 0, selfVY: -900, x2: { self: { vx: 0, vy: -980, free: true, ceiling: 620 } } });
-variant('lz_spikeH', 'lz2_bounceH', { name: 'Bouncer Barrage', startup: 4, aimCone: 0, hitstop: 3, shake: 10, zoom: 0, selfVY: -980, x2: { self: { vx: 0, vy: -1080, free: true, ceiling: 620 } } });
+variant('lz_spike', 'lz2_bounce', { name: 'Bouncer Beam', startup: 3, hitstop: 2, shake: 8, zoom: 0, selfVY: -900, x2: { self: { vx: 0, vy: -980, free: true, ceiling: 620 } } });
+variant('lz_spikeH', 'lz2_bounceH', { name: 'Bouncer Barrage', startup: 4, hitstop: 3, shake: 10, zoom: 0, selfVY: -980, x2: { self: { vx: 0, vy: -1080, free: true, ceiling: 620 } } });
 /** Pixel look drawings for the bouncer (data/anims/pixelSet.ts INK_MOVE_ANIM): curl up with the blaster pointed
  *  straight down between the feet, the recoil compresses the body, then it stretches out rising, legs trailing. */
 const bounceDrawings = (heavy: boolean) => ({

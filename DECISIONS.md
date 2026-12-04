@@ -1061,3 +1061,4 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - Avalanche (`ink_skyRaise` → `ink_spearSlam`): the spear held straight up to the sky while the ball forms, then swung down to the floor as it lands. It used a generic charge and a leg axe-kick before.
 - Skipped on purpose: SWITCH UP and breather swaps already play the weapon-swap draw, and wave clears play the per-weapon victory.
 - **Shipped as v53** (player: "OK ship").
+- **Bouncer auto-aims again (player: "the down lazer should still auto target").** The `aimCone: 0` override is removed, so the shot locks onto enemies below like the Down Beam (55° cone). The bounce still goes straight up, and the no-freeze and quick-kick fixes stay. Tested: it hits an enemy 150 units to the side and still bounces (136 → 279).
