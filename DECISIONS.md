@@ -1072,3 +1072,9 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - Same rules as the straight bouncer: cheap heat (0.06 / 0.12), unlimited, fades with height, ignores the low-altitude ground-move swap.
   - Pixel drawings `ink_lzBounceD` / `ink_lzBounceDH`: blaster pointed down-forward, body leaning back into the kickback.
   - Tested: ↘ moves the hero about 140 left and up per shot, ↙ mirrors it.
+- **Roadmap jumps grant the skipped waves' upgrade picks (player: "when going to a level in roadmap you give those amount of pips to upgrade your weapons so it's like you were there anyway").**
+  - Starting at wave N gives N−1 picks (up to 60, all tracks maxed) to spend before the first wave.
+  - Panel (`showUpgradeAlloc`): −5 / − / + / +5 per track, SPREAD EVENLY, and START. START spreads any unspent picks evenly so nothing is wasted.
+  - The first countdown waits for START, with no timeout: the player chose to jump there.
+  - Only with round upgrades on (Pixel look); a retry of the jump gives the picks again.
+  - Tested: wave 25 → 24 picks (spent 10, START spread 14 → POWER 9 / FOCUS 8 / GUARD 7); wave 1 and switch-off show no panel.

@@ -1,5 +1,5 @@
 import { layout } from './core/layout';
-import { SWITCH_UP, TRACKS, allMaxed, autoPick, upgradesOn, type TrackId } from './data/upgrades';
+import { SWITCH_UP, TRACKS, allMaxed, autoPick, upgradesOn, warpPicks, type TrackId } from './data/upgrades';
 import { Camera } from './core/camera';
 import { TimeControl } from './core/time';
 import { noteRank, save, saveSettings, settings, wipeAllAndReload, writeSave } from './core/settings';
@@ -255,6 +255,8 @@ export class Game {
   /** After a wave: the run's upgrade pick is open, and the breather waits for it (auto-pick after UPGRADE_PICK_SEC). */
   private pickPending = false;
   private pickShown = false;
+  /** A Roadmap jump's upgrade-pick spending panel is open (the first countdown waits for START). */
+  private allocOpen = false;
 
   private startFromTitle(): void {
     this.startWave = 1;
@@ -475,6 +477,8 @@ export class Game {
     this.world.setTraits(save.hero.traits);
     this.nextWave = this.startWave;
     this.pickPending = false;
+    this.allocOpen = false;
+    this.menus.close('ualloc');
     this.pad.demo = false;
     this.pad.hint = -1;
     this.pad.hintLabel = '';
@@ -490,7 +494,20 @@ export class Game {
     if (!save.padHintSeen) { this.pad.labelAlpha = 1; this.labelTime = 7; }
     // Presentation: the hero drops onto the page.
     const hp = this.world.player; hp.cue = 'entrance'; hp.cueSerial++;
-    this.beginCountdown();
+    // Roadmap jump with round upgrades on: first spend the picks the skipped waves would have given.
+    const picks = upgradesOn() ? warpPicks(this.startWave) : 0;
+    if (picks > 0) {
+      this.allocOpen = true;
+      this.setState('breather');
+      this.menus.showUpgradeAlloc(this.startWave, picks, (l) => {
+        this.allocOpen = false;
+        this.world.runUpg = l;
+        const p = this.world.player;
+        p.cue = 'powerUp'; p.cueSerial++;
+        this.world.events.emit('text', { text: `${TRACKS.map((t) => `${t.name} ${l[t.id]}`).join(' · ')}`, x: p.x, y: p.y - 240, color: '#2436e6', size: 22 });
+        this.beginCountdown();
+      });
+    } else this.beginCountdown();
   }
 
   private effectsReset(): void {
@@ -739,6 +756,7 @@ export class Game {
         }
         break;
       case 'breather':
+        if (this.allocOpen) break;
         if (this.pickPending && !this.pickShown && this.stateTime >= UPGRADE_PICK_SHOW_SEC) {
           this.pickShown = true;
           this.menus.showUpgradePick(this.world.runUpg, (t) => this.pickUpgrade(t));

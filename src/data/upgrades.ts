@@ -30,6 +30,14 @@ export const zeroLevels = (): Levels => ({ power: 0, focus: 0, guard: 0 });
 /** Is the system on? Pixel look, and the Settings switch (Weapons: "Round upgrades & weapon crates"). */
 export const upgradesOn = (): boolean => DRAW.ink && settings.weaponUpgrades;
 
+/** Picks a Roadmap jump to wave N grants (as if waves 1..N-1 were cleared), capped at every track maxed. */
+export const warpPicks = (wave: number): number => Math.max(0, Math.min(wave - 1, UPGRADE_MAX * 3));
+/** Spend `n` picks one at a time on the lowest track (POWER first on ties); returns the picks it could not place. */
+export function spreadPicks(l: Levels, n: number): number {
+  for (; n > 0; n--) { if (allMaxed(l)) return n; l[autoPick(l)]++; }
+  return 0;
+}
+
 /** Every track maxed: no pick is offered. */
 export const allMaxed = (l: Levels): boolean => TRACKS.every((t) => l[t.id] >= UPGRADE_MAX);
 /** The auto-pick when the player leaves the choice: the lowest track (POWER first on ties). */

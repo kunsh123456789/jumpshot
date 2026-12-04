@@ -516,3 +516,10 @@ body.perf .sp.ready .bar::after { opacity: .8; }
 /* 20-level tracks: the pick card's pips sit in two rows of ten. */
 .up-card .lo-pips { display: grid; grid-template-columns: repeat(10, calc(var(--u) * 8px)); gap: calc(var(--u) * 3px); }
 .up-card .lo-pips i { width: calc(var(--u) * 8px); height: calc(var(--u) * 9px); border-width: calc(var(--u) * 1.5px); }
+/* Roadmap jump: spend the skipped waves' upgrade picks (Pixel look). */
+.ualloc { top: 18%; pointer-events: auto; }
+.ua-card { cursor: default; }
+.ua-ctr { display: flex; gap: calc(var(--u) * 4px); transform: skewX(calc(var(--skew) * -1)); }
+.ua-btn { min-width: calc(var(--u) * 38px); padding-left: var(--s1); padding-right: var(--s1); }
+.ua-btn:disabled { opacity: .35; }
+.ua-foot { display: flex; gap: var(--s3); justify-content: center; margin-top: var(--s2); }

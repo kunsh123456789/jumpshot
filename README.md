@@ -184,6 +184,7 @@ The interface is a bold arcade-fighter design: navy plates, a cyan / magenta / g
   - Each goes up to level 20 (+60% damage / Special +100% faster and +60% damage / −40% damage taken). The breather waits for your pick, and chooses the lowest track for you after 15 s.
 - **Mid-wave,** once half a wave is down, a **weapon crate** drops near you holding a different weapon. Walk over it to switch.
 - **Any switch during a run** (crate or the swap strip) lights **SWITCH UP!**: +20% damage and a 30% faster Special for 8 s of fighting.
+- **Roadmap jumps:** starting at wave N from the Roadmap gives you the N−1 upgrade picks you'd have earned, to spend before the first wave (or SPREAD EVENLY).
 - Turn it all off in Settings → Weapons → "Round upgrades & weapon crates".
 - The code is in `src/data/upgrades.ts` and `src/sim/crates.ts`.
 

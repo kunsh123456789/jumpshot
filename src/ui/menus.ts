@@ -1,5 +1,5 @@
 import { settings, saveSettings, save, updateHero, resetHero, resetSettingsToDefaults } from '../core/settings';
-import { TRACKS, UPGRADE_MAX, type Levels, type TrackId } from '../data/upgrades';
+import { TRACKS, UPGRADE_MAX, spreadPicks, type Levels, type TrackId } from '../data/upgrades';
 import { audio } from '../core/audio';
 import { WEAPONS, activeDef, availableWeapons, type WeaponDef, type WeaponId } from '../data/weapons';
 import { MOVES } from '../data/moves';
@@ -553,6 +553,50 @@ export class Menus {
     }
     box.appendChild(row);
     box.style.pointerEvents = 'auto';
+    el.appendChild(box);
+  }
+
+  /**
+   * Roadmap jump (Pixel look, upgrades on): spend the picks the skipped waves would have given, then START.
+   * − / + per track, SPREAD EVENLY, and START (anything left unspent is spread evenly so nothing is wasted).
+   */
+  showUpgradeAlloc(wave: number, picks: number, onDone: (l: Levels) => void): void {
+    const el = this.layer('ualloc', 'layer dim');
+    const l: Levels = { power: 0, focus: 0, guard: 0 };
+    let left = picks;
+    const box = document.createElement('div');
+    box.className = 'upick ualloc';
+    const lbl = document.createElement('span'); lbl.className = 'lbl';
+    const row = document.createElement('div'); row.className = 'up-row';
+    const render = () => {
+      lbl.textContent = `WAVE ${wave} · SPEND ${left} OF ${picks} PICKS · ALL WEAPONS`;
+      row.textContent = '';
+      for (const t of TRACKS) {
+        const lv = l[t.id];
+        const card = document.createElement('div'); card.className = 'up-card ua-card';
+        card.innerHTML = `<b>${t.name}</b><span class="lo-pips">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(UPGRADE_MAX - lv)}</span><small>LV ${lv} OF ${UPGRADE_MAX}</small><span class="up-what">${t.what(lv)}</span>`;
+        const ctr = document.createElement('div'); ctr.className = 'ua-ctr';
+        for (const [txt, d] of [['−5', -5], ['−', -1], ['+', 1], ['+5', 5]] as [string, number][]) {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small ua-btn'; b.textContent = txt; b.id = `ua-${t.id}-${d}`;
+          const can = d > 0 ? left > 0 && lv < UPGRADE_MAX : lv > 0;
+          b.disabled = !can;
+          b.addEventListener('click', (e) => {
+            e.stopPropagation(); audio.unlock();
+            const step = d > 0 ? Math.min(d, left, UPGRADE_MAX - l[t.id]) : -Math.min(-d, l[t.id]);
+            if (!step) return;
+            l[t.id] += step; left -= step; audio.ui('select'); render();
+          });
+          ctr.appendChild(b);
+        }
+        card.appendChild(ctr);
+        row.appendChild(card);
+      }
+    };
+    const foot = document.createElement('div'); foot.className = 'ua-foot';
+    this.btn(foot, 'SPREAD EVENLY', () => { left = spreadPicks(l, left); audio.ui('select'); render(); }, 'btn small', 'retry').id = 'ua-spread';
+    this.btn(foot, 'START', () => { spreadPicks(l, left); left = 0; this.close('ualloc'); onDone({ ...l }); }, 'btn primary', 'play').id = 'ua-start';
+    render();
+    box.append(lbl, row, foot);
     el.appendChild(box);
   }
 
