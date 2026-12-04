@@ -1014,3 +1014,8 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
 - **Shipped as v48 with an off switch (player: "sure but make it toggeable").** Settings → Weapons → "Round upgrades & weapon crates (Pixel look)", on by default (`settings.weaponUpgrades`).
   - Off means no upgrade pick, no crates, no SWITCH UP, and every multiplier stays 1.
   - A crate already on the page disappears when the switch is turned off.
+- **20 levels per upgrade (player: "make the upgrade slots like 20").**
+  - The per-level steps are smaller so the tops stay sane: POWER +3%/level (max +60%), FOCUS +5%/level (max +100%), GUARD −2%/level (max −40%).
+  - The old +6% / +10% / −5% steps would have reached +120% damage and −100% damage taken (immune) at level 20.
+  - All three max out after 60 waves.
+  - The pick card shows the pips in two rows of ten, plus "LV n → n+1 OF 20".

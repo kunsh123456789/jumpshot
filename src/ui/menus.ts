@@ -546,7 +546,7 @@ export class Menus {
       b.id = 'up-' + t.id;
       b.disabled = maxed;
       b.innerHTML = `<b>${t.name}</b><span class="lo-pips">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(UPGRADE_MAX - lv)}</span>` +
-        `<small>${maxed ? 'MAXED' : `LV ${lv} → ${lv + 1}`}</small><span class="up-what">${maxed ? t.what(lv) : t.what(lv + 1)}</span>`;
+        `<small>${maxed ? `MAXED · ${UPGRADE_MAX}` : `LV ${lv} → ${lv + 1} OF ${UPGRADE_MAX}`}</small><span class="up-what">${maxed ? t.what(lv) : t.what(lv + 1)}</span>`;
       b.setAttribute('aria-label', `${t.name}: ${maxed ? 'maxed' : `level ${lv + 1}, ${t.what(lv + 1)}`}`);
       b.addEventListener('click', (e) => { e.stopPropagation(); audio.unlock(); if (!maxed) onPick(t.id); });
       row.appendChild(b);

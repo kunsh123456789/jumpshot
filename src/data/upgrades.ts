@@ -11,11 +11,13 @@ import type { World } from '../sim/world';
  */
 export type TrackId = 'power' | 'focus' | 'guard';
 export interface TrackDef { id: TrackId; name: string; per: number; what: (lv: number) => string }
-export const UPGRADE_MAX = 5;
+/** 20 levels per track (the player's ask), so a long run keeps getting stronger: all three max out after 60 waves.
+ *  Per-level steps are smaller than the old 5-level ones so the tops stay sane (GUARD at 20 is -40%, never immune). */
+export const UPGRADE_MAX = 20;
 export const TRACKS: TrackDef[] = [
-  { id: 'power', name: 'POWER', per: 0.06, what: (lv) => `+${lv * 6}% damage` },
-  { id: 'focus', name: 'FOCUS', per: 0.1, what: (lv) => `Special fills +${lv * 10}% faster` },
-  { id: 'guard', name: 'GUARD', per: 0.05, what: (lv) => `-${lv * 5}% damage taken` },
+  { id: 'power', name: 'POWER', per: 0.03, what: (lv) => `+${lv * 3}% damage` },
+  { id: 'focus', name: 'FOCUS', per: 0.05, what: (lv) => `Special fills +${lv * 5}% faster` },
+  { id: 'guard', name: 'GUARD', per: 0.02, what: (lv) => `-${lv * 2}% damage taken` },
 ];
 /** SWITCH UP: the boost for changing weapons mid-run (frames are counted only while enemies are alive). */
 export const SWITCH_UP = { frames: 480, power: 0.2, focus: 0.3 };

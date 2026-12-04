@@ -178,10 +178,10 @@ The interface is a bold arcade-fighter design: navy plates, a cyan / magenta / g
 
 **Weapon upgrades and switching (Pixel look).**
 - **After every wave,** pick one upgrade, which levels up *all* your weapons for the rest of the run:
-  - POWER: +6% damage per level.
-  - FOCUS: the Special bar fills 10% faster per level.
-  - GUARD: −5% damage taken per level.
-  - Each goes up to level 5. The breather waits for your pick, and chooses the lowest track for you after 15 s.
+  - POWER: +3% damage per level.
+  - FOCUS: the Special bar fills 5% faster per level.
+  - GUARD: −2% damage taken per level.
+  - Each goes up to level 20 (+60% / +100% / −40%). The breather waits for your pick, and chooses the lowest track for you after 15 s.
 - **Mid-wave,** once half a wave is down, a **weapon crate** drops near you holding a different weapon. Walk over it to switch.
 - **Any switch during a run** (crate or the swap strip) lights **SWITCH UP!**: +20% damage and a 30% faster Special for 8 s of fighting.
 - Turn it all off in Settings → Weapons → "Round upgrades & weapon crates".

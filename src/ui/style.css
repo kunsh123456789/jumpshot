@@ -513,3 +513,6 @@ body.perf .sp.ready .bar::after { opacity: .8; }
 .up-card:disabled { opacity: .45; cursor: default; }
 #ui:has(.upick) .swap { top: auto; bottom: max(var(--s3), env(safe-area-inset-bottom)); }
 .hud .chip.swup { background: var(--red); }
+/* 20-level tracks: the pick card's pips sit in two rows of ten. */
+.up-card .lo-pips { display: grid; grid-template-columns: repeat(10, calc(var(--u) * 8px)); gap: calc(var(--u) * 3px); }
+.up-card .lo-pips i { width: calc(var(--u) * 8px); height: calc(var(--u) * 9px); border-width: calc(var(--u) * 1.5px); }
