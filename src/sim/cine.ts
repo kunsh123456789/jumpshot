@@ -73,6 +73,10 @@ export interface CineVisual {
   shards: number[];
   /** Whip Special finisher (Pixel look): the lash in flight, hand to target, and frames since it cracked. */
   lash: { x1: number; y1: number; x2: number; y2: number; t: number; big: boolean } | null;
+  /** Ice Special, Pixel look (the player's design): the giant snowball (centre, radius), its shadow on the
+   *  floor (k = 0..1), and the snow pile it leaves (half-width, height). */
+  snow: { x: number; y: number; r: number; k: number } | null;
+  mound: { x: number; w: number; h: number } | null;
 }
 
 export interface CineScript {
@@ -86,7 +90,7 @@ export interface CineScript {
   end: (c: CineCtx) => void;
 }
 
-const emptyVis = (): CineVisual => ({ beam: null, ropes: [], tornado: null, slash: [], bubble: null, dark: 0, crack: null, freeze: 0, bw: 0, scythe: null, marks: [], spear: null, encase: [], impact: null, shards: [], lash: null });
+const emptyVis = (): CineVisual => ({ beam: null, ropes: [], tornado: null, slash: [], bubble: null, dark: 0, crack: null, freeze: 0, bw: 0, scythe: null, marks: [], spear: null, encase: [], impact: null, shards: [], lash: null, snow: null, mound: null });
 
 export class CinePlayer {
   script: CineScript | null = null;

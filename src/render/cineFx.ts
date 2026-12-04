@@ -191,6 +191,7 @@ export function drawCineFx(ctx: CanvasRenderingContext2D, w: World, _alpha: numb
       ctx.beginPath(); ctx.moveTo(x - dx * 0.8, y - dy * 0.8); ctx.lineTo(x + dx * 0.8, y + dy * 0.8); ctx.stroke();
     }
   }
+  if (DRAW.ink && (v.snow || v.mound)) drawSnow(ctx, v, step, wpp);
   if (DRAW.ink) drawIceFinisher(ctx, v, step, wpp);
   if (DRAW.ink && v.lash) drawLash(ctx, v.lash, step, wpp);
   void WORLD;
@@ -217,6 +218,50 @@ function drawLash(ctx: CanvasRenderingContext2D, l: NonNullable<NonNullable<Worl
     ctx.stroke();
   }
   ctx.restore();
+}
+
+/**
+ * Avalanche (Ice Spear Special, Pixel look): the giant snowball as a pen circle on paper with blue shading
+ * strokes and a few lumps, its dithered shadow growing on the floor as it falls, then the snow pile it
+ * leaves (a lumpy white dome, blue outline) shrinking away.
+ */
+function drawSnow(ctx: CanvasRenderingContext2D, v: NonNullable<World['cine']['ctx']>['vis'], step: number, wpp: number): void {
+  const G = WORLD.groundY;
+  const b = v.snow;
+  if (b && b.r > 2) {
+    // shadow on the floor
+    ctx.fillStyle = INK.dither;
+    ctx.beginPath(); ctx.ellipse(b.x, G + 2, b.r * (0.4 + 0.8 * b.k), 6 + 8 * b.k, 0, 0, TAU); ctx.fill();
+    // the ball: slightly lumpy outline (stable per drawing step)
+    sd = 917 + (step >> 1);
+    ctx.beginPath();
+    for (let i = 0; i <= 18; i++) {
+      const a = (i / 18) * TAU, j = 1 + (rnd() - 0.5) * 0.06;
+      const x = b.x + Math.cos(a) * b.r * j, y = b.y + Math.sin(a) * b.r * j;
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = INK.paper; ctx.fill();
+    ctx.strokeStyle = INK.ink; ctx.lineWidth = 3 * wpp + 0.5; ctx.stroke();
+    // blue shading arcs on the lower right
+    ctx.strokeStyle = INK.blue; ctx.lineWidth = 2 * wpp + 0.4;
+    for (let k = 0; k < 3; k++) {
+      const rr = b.r * (0.82 - k * 0.14);
+      ctx.beginPath(); ctx.arc(b.x, b.y, rr, 0.05 + k * 0.15, 1.45 - k * 0.1); ctx.stroke();
+    }
+  }
+  const m = v.mound;
+  if (m && m.h > 3) {
+    sd = 331;
+    ctx.beginPath(); ctx.moveTo(m.x - m.w, G);
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16, x = m.x - m.w + t * m.w * 2, h = Math.sin(t * Math.PI) * m.h * (0.85 + rnd() * 0.3);
+      ctx.lineTo(x, G - h);
+    }
+    ctx.lineTo(m.x + m.w, G); ctx.closePath();
+    ctx.fillStyle = INK.paper; ctx.fill();
+    ctx.strokeStyle = INK.blue; ctx.lineWidth = 2.4 * wpp + 0.5; ctx.stroke();
+  }
 }
 
 /** Chunk layout over a standing body (dx, dy from the feet in body units, half-width, half-height). */

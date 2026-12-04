@@ -1019,3 +1019,14 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - The old +6% / +10% / −5% steps would have reached +120% damage and −100% damage taken (immune) at level 20.
   - All three max out after 60 waves.
   - The pick card shows the pips in two rows of ten, plus "LV n → n+1 OF 20".
+
+## Ice Spear Special: Avalanche (giant snowball)
+- The player's design: "a snowball that drops from the top from where the character is and hits everyone under it in an area."
+- **Pixel look:** the Ice Spear's Special is now AVALANCHE (`spSnowball`, data/cines.ts). Deep Freeze stays for the other looks (the player's rule), so Classic is unchanged.
+- **Timeline:**
+  - The hero raises the spear while a giant snowball forms 300 units above their spot (22 frames). Its dithered shadow grows on the floor.
+  - The ball drops with gravity and lands on frame 40. The hero's arm-chop lands with it.
+  - Impact: a black impact frame with white wedges, 26 snow chunks flying both ways, and a snow pile that melts away by frame 92.
+- **Who is hit:** the area, not the trace targets. Every enemy within 330 units of the hero (+40 per tier) takes 22 damage (+6 per tier, × the cinematic multiplier). They're launched away from the centre, harder the closer they stood. Enemies outside the area aren't touched. The caster is never hurt.
+- **Look:** a pen circle on paper with blue shading strokes. An early version had two small arcs for lumps, but they read as a smiling face, so they were removed. The ball starts below the Special name banner so it isn't covered.
+- **The Deep Freeze ice-chunk finisher is retired** (`iceFinisher` removed). It only ever played in the Pixel look, which now uses Avalanche. Its impact-frame and shard drawing are reused for the snowball's burst.

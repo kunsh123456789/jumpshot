@@ -680,18 +680,10 @@ const spDaggers: CineScript = {
 /** Deep Freeze: the whole screen freezes solid, enemies become ice statues, one punch shatters everything. */
 const spIce: CineScript = {
   id: 'sp.ice', name: 'DEEP FREEZE',
-  len: (c) => (c.v.fin ? 104 : 78),
-  start: (c) => {
-    grabAll(c);
-    // Pixel look only (the player's sketch): when the Special will KO someone it plays as a finisher instead.
-    const dmg = (20 + c.tier * 5) * c.dmg;
-    if (DRAW.ink && c.group.some((e) => !isBoss(e) && e.hp <= dmg * (e.kind === 'elite' ? CINE.eliteMult : 1))) {
-      c.v.fin = 1; fx(c, 'slowmo', c.p.x, c.p.cy, 0.3); fx(c, 'focus', c.p.x, c.p.cy, 0.45);
-    }
-  },
+  len: () => 78,
+  start: (c) => { grabAll(c); },
   frame: (c) => {
     const p = c.p, f = c.f;
-    if (c.v.fin) { iceFinisher(c); return; }
     c.vis.freeze = f < 44 ? tween(c, 0, 18, 0, 1) : tween(c, 44, 62, 1, 0);
     for (const e of c.group) { pose(e, 'hurtHeavy', 0); if (f < 44) { e.frozen = 2; } }
     if (f === 10) fx(c, 'stars', p.x, p.cy - 40, 0.6);
@@ -703,42 +695,6 @@ const spIce: CineScript = {
   },
   end: (c) => { c.vis.freeze = 0; c.vis.encase = []; c.vis.impact = null; c.vis.shards = []; releaseAll(c, -600); },
 };
-
-/**
- * Deep Freeze as a finisher (Pixel look, from the player's sketch): the camera zooms in, ice chunks grow over
- * every caught enemy, the hero points at them, and they SHATTER on an impact frame, chunks flying apart.
- */
-const SHATTER_F = 60;
-function iceFinisher(c: CineCtx): void {
-  const p = c.p, f = c.f, v = c.vis;
-  for (const e of c.group) if (e.alive) { pose(e, 'hurtHeavy', 0); if (f < SHATTER_F) e.frozen = 2; }
-  if (f < 18) hero(c, 'cine_charge', f % 6); else hero(c, 'cine_point', f - 18);
-  if (f === 18 && c.group.length) { const e = c.group[0]; p.facing = e.x >= p.x ? 1 : -1; }
-  if (f < SHATTER_F) {
-    v.encase = c.group.filter((e) => e.alive).map((e, i) => ({ x: e.x, y: e.y, s: e.scale, k: tween(c, 6 + i * 3, 20 + i * 3, 0, 1) }));
-    if (f === 20) fx(c, 'stars', p.x, p.cy - 40, 0.5);
-    if (f === 52) fx(c, 'focus', p.x, p.cy, 0.55);
-  }
-  if (f === SHATTER_F) {
-    let sx = 0, sy = 0;
-    for (const e of c.group) { sx += e.cx; sy += e.cy; }
-    const n = Math.max(1, c.group.length);
-    v.impact = { x: sx / n, y: sy / n, t: 0 };
-    // every chunk bursts into shards
-    for (const b of v.encase) for (let k = 0; k < 9; k++) {
-      const a = -Math.PI * (0.1 + 0.8 * ((k * 0.37 + b.x * 0.001) % 1)), sp = 500 + ((k * 131) % 7) * 110;
-      v.shards.push(b.x + (k - 4) * 9 * b.s, b.y - (30 + ((k * 53) % 9) * 18) * b.s, Math.cos(a) * sp * (k % 2 ? 1 : -1), Math.sin(a) * sp, k, (k % 3 - 1) * 0.3, (12 + (k % 4) * 6) * b.s);
-    }
-    v.encase = [];
-    fx(c, 'shake', p.x, p.cy, 2.2); fx(c, 'boom', v.impact.x, v.impact.y);
-    for (const e of c.group) { c.w.events.emit('shatter', { x: e.cx, y: e.cy }); e.deathStyle = 0; strike(c, e, 20 + c.tier * 5, { vx: (Math.sign(e.x - p.x) || 1) * 800, vy: -900, release: true, kind: 'launch', weight: 1.3 }); }
-  }
-  if (v.impact && ++v.impact.t > 7) v.impact = null;
-  // shards fly and fall off the floor
-  const s = v.shards;
-  for (let i = 0; i < s.length; i += 7) { s[i] += s[i + 2] / 60; s[i + 1] += s[i + 3] / 60; s[i + 3] += 1500 / 60; s[i + 4] += s[i + 5]; }
-  for (let i = s.length - 7; i >= 0; i -= 7) if (s[i + 1] > G + 10) s.splice(i, 7);
-}
 
 /** Reaper: the world drains to black and white; a giant shadow scythe sweeps the screen and their souls heal you. */
 const spScythe: CineScript = {
@@ -769,6 +725,64 @@ const spScythe: CineScript = {
   },
   end: (c) => { c.vis.bw = 0; c.vis.scythe = null; releaseAll(c, -600); },
 };
+/**
+ * Avalanche (the Ice Spear's Special in the Pixel look, the player's design): the hero raises the spear, a giant
+ * snowball forms high above, then drops straight down onto the hero's spot and bursts. Every enemy inside the
+ * area under it is hit and launched (the caster is unhurt); enemies outside the area are left alone.
+ */
+const SNOW = { form: 22, drop: 40, len: 92, high: 300, area: 330, areaPerTier: 40, dmg: 22, dmgPerTier: 6 };
+const spSnowball: CineScript = {
+  id: 'sp.snowball', name: 'AVALANCHE',
+  len: () => SNOW.len,
+  start: (c) => {
+    const p = c.p, R = SNOW.area + c.tier * SNOW.areaPerTier;
+    c.v.x0 = p.x; c.v.R = R;
+    // the area under the ball decides who is hit, not the trace targets
+    const area = c.w.enemies.filter((e) => e.alive && !e.remove && Math.abs(e.x - p.x) <= R);
+    c.group.length = 0; c.group.push(...area);
+    grabAll(c);
+    c.vis.snow = { x: p.x, y: G - SNOW.high, r: 0, k: 0 };
+  },
+  frame: (c) => {
+    const p = c.p, f = c.f, v = c.vis, x0 = c.v.x0, R = c.v.R;
+    const r = 120 + c.tier * 12;
+    for (const e of c.group) if (e.state === 'cine') { pose(e, 'hurtHeavy', 0); if (f < SNOW.drop) e.frozen = 2; }
+    if (f < SNOW.drop - 6) hero(c, 'cine_charge', f % 6); else heroHit(c, 'cine_axeHit', SNOW.drop);
+    if (f === 0) fx(c, 'whoosh', p.x, p.cy);
+    if (f === SNOW.form - 4) fx(c, 'stars', x0, G - SNOW.high, 0.6);
+    if (v.snow) {
+      if (f < SNOW.form) { v.snow.r = tween(c, 0, SNOW.form, 0, r); v.snow.k = tween(c, 0, SNOW.form, 0, 0.35); }
+      else {
+        // falls with gravity: slow at the top, fast at the bottom
+        const t = Math.min(1, (f - SNOW.form) / (SNOW.drop - SNOW.form));
+        v.snow.y = (G - SNOW.high) + (SNOW.high - r * 0.85) * t * t;
+        v.snow.k = 0.35 + 0.65 * t;
+      }
+    }
+    if (f === SNOW.drop) {
+      v.snow = null;
+      v.mound = { x: x0, w: R * 0.9, h: r * 0.9 };
+      v.impact = { x: x0, y: G - 40, t: 0 };
+      fx(c, 'invert', x0, G - 40); fx(c, 'shake', x0, G, 2.4); fx(c, 'boom', x0, G - 40); fx(c, 'dust', x0, G, 1.6);
+      // snow chunks fly out both ways (drawn like the ice shards: white with a blue outline)
+      for (let k = 0; k < 26; k++) {
+        const side = k % 2 ? 1 : -1, a = -Math.PI * (0.08 + 0.42 * ((k * 0.37) % 1)), sp = 520 + ((k * 131) % 9) * 95;
+        v.shards.push(x0 + side * ((k * 23) % 90), G - 20 - ((k * 41) % 60), Math.cos(a) * sp * side, Math.sin(a) * sp, k, (k % 3 - 1) * 0.25, 10 + (k % 5) * 5);
+      }
+      for (const e of c.group) {
+        c.w.events.emit('shatter', { x: e.cx, y: e.cy });
+        strike(c, e, SNOW.dmg + c.tier * SNOW.dmgPerTier, { vx: (Math.sign(e.x - x0) || 1) * (600 + (R - Math.abs(e.x - x0))), vy: -1000, release: true, kind: 'launch', weight: 1.3 });
+      }
+    }
+    if (v.impact && ++v.impact.t > 6) v.impact = null;
+    if (v.mound && f > SNOW.drop) { const t = (f - SNOW.drop) / (SNOW.len - SNOW.drop); v.mound.h = r * 0.9 * (1 - t); v.mound.w = R * (0.9 - 0.3 * t); }
+    const s = v.shards;
+    for (let i = 0; i < s.length; i += 7) { s[i] += s[i + 2] / 60; s[i + 1] += s[i + 3] / 60; s[i + 3] += 1500 / 60; s[i + 4] += s[i + 5]; }
+    for (let i = s.length - 7; i >= 0; i -= 7) if (s[i + 1] > G + 10) s.splice(i, 7);
+  },
+  end: (c) => { c.vis.snow = null; c.vis.mound = null; c.vis.impact = null; c.vis.shards = []; releaseAll(c, -600); },
+};
+
 const SP2: Record<string, CineScript> = { whip: spWhip, hammer: spHammer, daggers: spDaggers, ice: spIce, scythe: spScythe };
 /** What a weapon's Special is: its own (SP2) or its family's. Also picks the trace path. */
 export type SpecialKind = Family | 'whip' | 'hammer' | 'daggers' | 'ice' | 'scythe';
@@ -789,6 +803,8 @@ export function koFinisher(weapon: string, victim: Fighter): CineScript {
   return base;
 }
 export function specialScript(weapon: string): CineScript {
+  // Pixel look: the Ice Spear's Special is the giant snowball (Avalanche); Deep Freeze stays for the other looks.
+  if (weapon === 'ice' && DRAW.ink) return spSnowball;
   const own = SP2[weapon];
   if (own) return own;
   const s = SP[familyOf(weapon)];
