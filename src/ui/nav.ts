@@ -30,6 +30,8 @@ export class UiNav {
   padActive = false;
   /** Called by Start (pause toggle) and for the pad's Special etc. */
   onPause: () => void = () => {};
+  /** Gamepad Back / Select: the mid-fight weapon menu. */
+  onWeaponMenu: () => void = () => {};
 
   constructor(private pad: DrawPad, private playing: () => boolean) {
     window.addEventListener('keydown', (e) => this.key(e), { capture: true });
@@ -153,6 +155,7 @@ export class UiNav {
     const ax = gp.axes[0] ?? 0, ay = gp.axes[1] ?? 0;
     const layer = this.top();
     if (pressed(9)) this.onPause();
+    if (pressed(8)) this.onWeaponMenu();
     if (layer) {
       // menu navigation: d-pad / stick with auto-repeat, A confirm, B back, bumpers adjust
       let d = btn(12) ? 'up' : btn(13) ? 'down' : btn(14) ? 'left' : btn(15) ? 'right' : '';

@@ -156,7 +156,8 @@ export class PlayerController {
     switch (p.state) {
       case 'move': this.updateMove(w); break;
       case 'dodge': this.updateDodge(w); break;
-      case 'swing': case 'cling': gr.update(w, p); break;
+      // A rope cut without a release (e.g. a weapon swap mid-swing) must not leave the hero stuck in the swing state.
+      case 'swing': case 'cling': if (!gr.active) { p.setState(p.grounded ? 'idle' : 'fall'); break; } gr.update(w, p); break;
       case 'hurt':
         if (--p.timer <= 0) p.setState(p.grounded ? 'idle' : 'fall');
         break;

@@ -182,6 +182,7 @@ The interface is a bold arcade-fighter design: navy plates, a cyan / magenta / g
   - FOCUS: the Special bar fills 5% faster, and Specials hit 3% harder, per level.
   - GUARD: −2% damage taken per level.
   - Each goes up to level 20 (+60% damage / Special +100% faster and +60% damage / −40% damage taken). The breather waits for your pick, and chooses the lowest track for you after 15 s.
+- **Any time in a fight,** tap the weapon button under pause (or press **C**, or gamepad **Back**) to open the weapon menu. Time slows while you pick.
 - **Mid-wave,** once half a wave is down, a **weapon crate** drops near you holding a different weapon. Walk over it to switch.
 - **Any switch during a run** (crate or the swap strip) lights **SWITCH UP!**: +20% damage and a 30% faster Special for 8 s of fighting.
 - **Roadmap jumps:** starting at wave N from the Roadmap gives you the N−1 upgrade picks you'd have earned, to spend before the first wave (or SPREAD EVENLY).

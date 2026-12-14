@@ -523,3 +523,14 @@ body.perf .sp.ready .bar::after { opacity: .8; }
 .ua-btn { min-width: calc(var(--u) * 38px); padding-left: var(--s1); padding-right: var(--s1); }
 .ua-btn:disabled { opacity: .35; }
 .ua-foot { display: flex; gap: var(--s3); justify-content: center; margin-top: var(--s2); }
+/* Mid-fight weapon menu: a button next to pause, and a big tile grid while time crawls. */
+/* stacked under the pause button (clear of the score plate beside it) */
+.weapon-btn { right: max(calc(var(--u) * 14px), env(safe-area-inset-right)) !important; top: calc(max(calc(var(--u) * 14px), env(safe-area-inset-top)) + max(48px, calc(var(--u) * 60px))) !important; color: var(--cyan); }
+.weapon-btn .ico { font-size: calc(var(--u) * 24px); }
+.wm-panel { position: relative; max-width: min(94vw, calc(var(--u) * 640px)); }
+.wm-close { position: absolute !important; top: var(--s2); right: var(--s2); }
+.wm-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s2); padding: var(--s3) var(--s4); }
+.wm-tile { width: 100%; }
+.wm-tile small { font-size: calc(var(--u) * 10px); }
+.wm-hint { padding: 0 var(--s4) var(--s3); text-align: center; }
+@media (max-aspect-ratio: 4/5) { .wm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

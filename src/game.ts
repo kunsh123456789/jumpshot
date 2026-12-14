@@ -44,6 +44,8 @@ type GState = 'title' | 'tutorial' | 'training' | 'countdown' | 'playing' | 'bre
 /** Top-level game: owns world, renderer, input, UI and the state machine. */
 /** Seconds the breather waits for the upgrade pick before choosing for you (no soft-lock when away). */
 const UPGRADE_PICK_SEC = 15;
+/** Time scale while the mid-fight weapon menu is open (a crawl, not a pause). */
+const WEAPON_MENU_TIMESCALE = 0.12;
 /** The pick panel opens after the WAVE CLEAR banner (1.5 s) and takes its place. */
 const UPGRADE_PICK_SHOW_SEC = 1.4;
 
@@ -110,12 +112,14 @@ export class Game {
     enforceLocks();
     const codes = new CodeListener((msg) => { this.menus.banner('🔓 ' + msg, 'cheat', 1400); this.menus.setPlayButtons(this.state === 'playing' || this.state === 'countdown' || this.state === 'breather'); });
     this.keyboard.onAnyKey = (code, key) => codes.feed(code, key);
-    this.keyboard.onKey = (code) => this.menus.loadoutKey(code) || this.menus.swapKey(code) || (code === 'KeyN' && this.nuke());
+    this.keyboard.onKey = (code) => this.menus.loadoutKey(code) || this.menus.swapKey(code) || (code === 'KeyC' && this.toggleWeaponMenu()) || (code === 'KeyN' && this.nuke());
     this.menus.onNuke = () => this.nuke();
     this.keyboard.onDebugSlow = () => { this.debugScale = this.debugScale < 1 ? 1 : 0.1; this.debugFrozen = false; };
     this.keyboard.onDebugStep = () => { this.debugFrozen = true; this.stepRequests++; };
     this.keyboard.onDebugResume = () => { this.debugFrozen = false; this.debugScale = 1; };
     this.menus.onPause = () => this.togglePause();
+    this.menus.onWeaponMenu = () => { this.toggleWeaponMenu(); };
+    this.nav.onWeaponMenu = () => { this.toggleWeaponMenu(); };
     window.addEventListener('jumpshot-debug', () => { this.debug.visible = settings.debug; });
     // Animation Lab: #lab route or F2.
     window.addEventListener('keydown', (e) => {
@@ -221,8 +225,25 @@ export class Game {
   }
 
   /** Equip a weapon for this run (loadout choice or a between-wave swap); first time: show its tooltip. */
+  /** Mid-fight weapon menu (button next to pause, C, gamepad Back). Returns true if it opened or closed. */
+  toggleWeaponMenu(): boolean {
+    if (this.menus.isOpen('wmenu')) { this.closeWeaponMenu(); return true; }
+    const fighting = this.state === 'playing' || this.state === 'countdown' || this.state === 'breather' || this.state === 'training';
+    const w = this.world;
+    if (!fighting || this.paused || w.special.busy || w.cine.active || !w.player.alive) return false;
+    this.menus.showWeaponMenu(w.weapon.id, (id) => { this.closeWeaponMenu(); if (id !== w.weapon.id) this.equip(id, true); }, () => this.closeWeaponMenu());
+    return true;
+  }
+  private closeWeaponMenu(): void { this.menus.close('wmenu'); }
+
   private equip(id: string, swap: boolean): void {
     const prev = this.world.weapon.id;
+    // A swap mid-fight drops the rope and ends the move in progress cleanly (no stale swing / old weapon's move).
+    if (swap && id !== prev) {
+      const p = this.world.player;
+      this.world.grapple.cut(p);
+      if (p.move) { this.world.wpn.endMove(p); p.move = null; p.setState(p.grounded ? 'idle' : 'fall'); }
+    }
     this.world.setWeapon(id);
     // SWITCH UP: changing weapons mid-run (breather strip or a crate) gives a short boost (Pixel look).
     if (swap && upgradesOn() && this.world.weapon.id !== prev && (this.state === 'playing' || this.state === 'breather' || this.state === 'countdown')) {
@@ -234,6 +255,7 @@ export class Game {
     save.weapon = this.world.weapon.id;
     const p = this.world.player;
     if (swap) { p.cue = 'draw'; p.cueSerial++; }
+    this.menus.setWeaponIcon(this.world.weapon.id);
     if (!save.weaponTips.includes(save.weapon)) {
       save.weaponTips.push(save.weapon);
       this.menus.weaponTip(this.world.weapon, WEAPON_T.tipMs);
@@ -614,6 +636,8 @@ export class Game {
   }
 
   togglePause(): void {
+    // Esc / Start with the weapon menu open just closes the menu.
+    if (this.menus.isOpen('wmenu')) { this.closeWeaponMenu(); return; }
     if (this.state === 'title' || this.state === 'gameover') return;
     if (this.calib) return;
     this.paused = !this.paused;
@@ -677,6 +701,12 @@ export class Game {
   }
 
   render(alpha: number, realDt: number, simSteps = 0, frameDt = realDt): void {
+    // Weapon menu open: time crawls (not a full pause), and the menu closes itself if the fight moment passes.
+    if (this.menus.isOpen('wmenu')) {
+      const w = this.world;
+      if (this.paused || w.special.busy || w.cine.active || !w.player.alive || !(this.state === 'playing' || this.state === 'countdown' || this.state === 'breather' || this.state === 'training')) this.closeWeaponMenu();
+      else this.time.slowmo(WEAPON_MENU_TIMESCALE, 0.2);
+    }
     if (this.world.rhythm || this.rhythm.conductor.playing || this.rhythm.metro.playing) this.rhythm.frame(performance.now());
     if (this.calib) this.calibInput();
     const dt = realDt * this.time.scale;

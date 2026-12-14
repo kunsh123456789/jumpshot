@@ -1078,3 +1078,17 @@ All the effects live in `render/clip3Fx.ts`. They are Pixel look only and render
   - The first countdown waits for START, with no timeout: the player chose to jump there.
   - Only with round upgrades on (Pixel look); a retry of the jump gives the picks again.
   - Tested: wave 25 → 24 picks (spent 10, START spread 14 → POWER 9 / FOCUS 8 / GUARD 7); wave 1 and switch-off show no panel.
+
+## Mid-fight weapon menu
+- Player: "add a way to swap weapons mid fight with a menu".
+- **Opening it:** a weapon button (showing the equipped weapon's icon) stacked under the pause button, shown during play, the breather and training. Also **C** on the keyboard and **Back / Select** on a gamepad.
+  - The button went under pause rather than beside it: beside it, it covered the score plate.
+- **Menu:** all weapons as big tiles (5 across; 3 across in portrait), the equipped one highlighted, plus ×.
+  - Pick with a tap, 1–9 / Q / E, or the gamepad (it's a normal nav layer).
+  - Close with a tap outside, ×, C, Esc or Start. With the menu open, Esc only closes it; it doesn't also pause.
+- **Time crawls (×0.12) while it's open**, rather than a full pause, so it stays a mid-fight decision. Rhythm Mode's clock is locked to the music, so there the menu just overlays.
+  - It closes itself if the fight moment passes: paused, a Special or cinematic starts, the hero dies, or the state leaves play.
+- **The swap is clean:** an in-fight swap now cuts the grapple rope and ends the move in progress.
+  - Testing found that swapping away from the hook mid-swing left the hero stuck in the swing state forever, because cutting the rope doesn't release the hero. Crate pickups had the same latent bug.
+  - Fixed twice: the swap resets the hero, and the controller now drops a swing or cling with no rope back to idle/fall.
+- **Looks:** works in every look. It's a menu, not a drawing style. SWITCH UP and crates stay Pixel-only as before, so a menu swap in the Pixel look also lights SWITCH UP.

@@ -27,6 +27,9 @@ export class Menus {
   nukeBtn: HTMLButtonElement;
   onPause: () => void = () => {};
   onNuke: () => void = () => {};
+  /** In-fight weapon menu button (next to pause): shows the equipped weapon's icon. */
+  weaponBtn: HTMLButtonElement;
+  onWeaponMenu: () => void = () => {};
 
   constructor() {
     this.root = document.getElementById('ui')!;
@@ -45,6 +48,13 @@ export class Menus {
     this.nukeBtn.style.display = 'none';
     this.nukeBtn.addEventListener('click', (e) => { e.stopPropagation(); this.onNuke(); });
     this.root.appendChild(this.nukeBtn);
+    this.weaponBtn = document.createElement('button');
+    this.weaponBtn.className = 'icon-btn weapon-btn';
+    this.weaponBtn.title = 'Swap weapon (C)';
+    this.weaponBtn.setAttribute('aria-label', 'Swap weapon');
+    this.weaponBtn.style.display = 'none';
+    this.weaponBtn.addEventListener('click', (e) => { e.stopPropagation(); audio.unlock(); audio.ui('click'); this.onWeaponMenu(); });
+    this.root.appendChild(this.weaponBtn);
     this.placePause();
     window.addEventListener('resize', () => this.placePause());
   }
@@ -52,6 +62,7 @@ export class Menus {
   /** Show/hide the in-play buttons (pause, and the nuke when its cheat is on). */
   setPlayButtons(on: boolean): void {
     this.pauseBtn.style.display = on ? '' : 'none';
+    this.weaponBtn.style.display = on ? '' : 'none';
     this.nukeBtn.style.display = on && settings.cheatNuke ? '' : 'none';
   }
 
@@ -627,8 +638,46 @@ export class Menus {
     el.appendChild(box);
   }
 
-  /** Keyboard swap during the breather. */
+  /** The weapon button shows what you're holding. */
+  setWeaponIcon(id: string): void { this.weaponBtn.innerHTML = icon(id); }
+
+  /**
+   * Mid-fight weapon menu: every weapon as a big tile, the equipped one highlighted. Tap one to switch
+   * (time crawls while it is open: the Game slows it); tap outside, ×, C or Esc to close.
+   */
+  showWeaponMenu(current: WeaponId, onPick: (id: WeaponId) => void, onClose: () => void): void {
+    const el = this.layer('wmenu', 'layer dim wmenu');
+    el.addEventListener('click', (e) => { if (e.target === el) { audio.ui('back'); onClose(); } });
+    const box = document.createElement('div');
+    box.className = 'panel wm-panel';
+    box.innerHTML = '<div class="ph">SWAP WEAPON</div>';
+    const x = this.btn(box, '', () => onClose(), 'icon-btn wm-close', 'close', true);
+    x.setAttribute('aria-label', 'Close');
+    const grid = document.createElement('div');
+    grid.className = 'wm-grid';
+    availableWeapons().forEach((id, i) => {
+      const w = activeDef(WEAPONS[id]);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tile wm-tile' + (id === current ? ' sel' : '');
+      b.dataset.id = id;
+      b.setAttribute('aria-label', w.name);
+      b.innerHTML = `<span class="k">${i < 10 ? (i + 1) % 10 : ''}</span>${icon(id)}<small>${w.name.replace('Paper Plane Swarm', 'Paper Planes').replace('Boomerang ', '')}</small>`;
+      b.addEventListener('click', (e) => { e.stopPropagation(); audio.unlock(); audio.ui('select'); onPick(id); });
+      grid.appendChild(b);
+    });
+    const hint = document.createElement('div');
+    hint.className = 'hint wm-hint';
+    hint.textContent = 'Time slows while this is open · switching gives SWITCH UP · keys 1–9, Q / E · C or Esc closes';
+    box.append(grid, hint);
+    el.appendChild(box);
+    (grid.querySelector<HTMLButtonElement>('.sel') ?? grid.querySelector<HTMLButtonElement>('button'))?.focus({ preventScroll: true });
+  }
+
+  /** Keyboard swap during the breather, or in the mid-fight weapon menu. */
   swapKey(code: string): boolean {
+    const wm = this.layers.get('wmenu');
+    if (wm) return pickByKey(code, [...wm.querySelectorAll<HTMLButtonElement>('.wm-tile')], (b) => b.classList.contains('sel'), false);
     const el = this.layers.get('swap');
     if (!el) return false;
     return pickByKey(code, [...el.querySelectorAll<HTMLButtonElement>('.swap-btn')], (b) => b.classList.contains('sel'), false);
